@@ -1,0 +1,89 @@
+/* Hail Games — tela de Configurações (celular e computador).
+   Carregado só em configuracoes.html, depois de style.css e paper.css. */
+body.paper-page .settings{max-width:720px;padding:1.8rem 0 3rem}
+body.paper-page .settings-head h1{
+  font-family:"Anton","Archivo",sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:clamp(2.4rem,9vw,3.6rem);line-height:1;letter-spacing:.005em;
+  color:var(--ink);margin:0 0 .7rem;
+}
+body.paper-page .settings-lead{color:var(--muted);font-size:1.02rem;line-height:1.62;margin:0 0 1.4rem;max-width:44rem}
+
+/* Lista de subcategorias (telas) */
+body.paper-page .settings-list{display:block;border-top:2px solid var(--ink)}
+body.paper-page .settings-list[hidden]{display:none}
+body.paper-page .settings-row{
+  display:block;padding:1.05rem 0;border-bottom:1px solid var(--line);
+  text-decoration:none;color:var(--ink);min-height:64px;
+}
+body.paper-page .settings-row-title{
+  display:block;font-family:"Anton","Archivo",sans-serif;font-weight:400;
+  font-size:1.55rem;line-height:1.05;letter-spacing:.005em;text-transform:uppercase;
+  margin-bottom:.28rem;color:var(--ink);
+}
+body.paper-page .settings-row:hover .settings-row-title,
+body.paper-page .settings-row:focus-visible .settings-row-title{
+  color:var(--red);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;
+}
+body.paper-page .settings-row-desc{display:block;color:var(--muted);font-size:.98rem;line-height:1.5}
+
+/* Tela de uma subcategoria */
+body.paper-page .settings-view{padding-top:.2rem}
+body.paper-page .settings-view[hidden]{display:none}
+body.paper-page .settings-back{margin-bottom:1.2rem}
+body.paper-page .settings-view h2{
+  font-family:"Anton","Archivo",sans-serif;font-weight:400;text-transform:uppercase;
+  font-size:clamp(1.9rem,7vw,2.6rem);line-height:1.02;letter-spacing:.005em;
+  color:var(--ink);margin:0 0 .5rem;
+}
+body.paper-page .settings-panel[hidden]{display:none}
+
+/* Linhas de ajuste com switch */
+body.paper-page .setting-row{
+  display:flex;gap:1.2rem;align-items:flex-start;justify-content:space-between;
+  padding:1.05rem 0;border-top:1px solid var(--line);
+}
+body.paper-page .setting-row:last-of-type{border-bottom:1px solid var(--line)}
+body.paper-page .setting-title{font-weight:800;font-size:1.08rem;line-height:1.35;margin:0 0 .25rem;color:var(--ink)}
+body.paper-page .setting-desc{color:var(--muted);font-size:.96rem;line-height:1.55;margin:0;max-width:34rem}
+body.paper-page .switch{
+  appearance:none;-webkit-appearance:none;flex:0 0 60px;width:60px;height:44px;
+  border:2px solid var(--ink);border-radius:0;background:transparent;position:relative;
+  cursor:pointer;margin:.1rem 0 0;
+}
+body.paper-page .switch::after{
+  content:"";position:absolute;top:5px;left:5px;width:30px;height:30px;background:var(--ink);
+  transition:transform .15s ease,background .15s ease;
+}
+body.paper-page .switch:checked{background:var(--ink)}
+body.paper-page .switch:checked::after{transform:translateX(21px);background:var(--paper)}
+body.paper-page .switch:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+
+/* Segmento de tamanho de texto */
+body.paper-page .seg{display:inline-flex;border:2px solid var(--ink);margin-top:.7rem}
+body.paper-page .seg-btn{
+  min-height:48px;padding:0 1.15rem;border:0;border-right:2px solid var(--ink);
+  background:transparent;color:var(--ink);font:700 .98rem/1 "Archivo",sans-serif;cursor:pointer;
+}
+body.paper-page .seg-btn:last-child{border-right:0}
+body.paper-page .seg-btn:hover{text-decoration:underline;text-underline-offset:4px}
+body.paper-page .seg-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);text-decoration:none}
+body.paper-page .seg-btn:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+
+body.paper-page .setting-note{color:var(--muted);font-size:.92rem;line-height:1.55;margin:1rem 0 0}
+
+/* Lista de dados salvos */
+body.paper-page .settings-data-list{list-style:none;margin:.4rem 0 1.3rem;padding:0;border-top:1px solid var(--line)}
+body.paper-page .settings-data-list li{
+  display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+  padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.98rem;color:#2E2A24;
+}
+body.paper-page .settings-data-list b{font-weight:800;color:var(--ink);text-align:right}
+
+/* Links da tela Sobre */
+body.paper-page .settings-links{list-style:none;margin:.4rem 0 1.2rem;padding:0;border-top:1px solid var(--line)}
+body.paper-page .settings-links li{border-bottom:1px solid var(--line)}
+body.paper-page .settings-links a{
+  display:inline-flex;align-items:center;min-height:50px;font-weight:700;color:var(--ink);
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;
+}
+body.paper-page .settings-links a:hover{color:var(--red)}

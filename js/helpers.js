@@ -1,0 +1,196 @@
+/* Hail Games — helpers compartilhados (home + redirector + páginas estáticas). */
+(function () {
+  "use strict";
+
+  var CATEGORIES = {
+    "port-nativo": { label: "Port Nativo", badge: "badge-amber" },
+    "machlator": { label: "Machlator LD", badge: "badge-cyan" },
+    "lemon-native": { label: "Lemon Native", badge: "badge-lime" },
+    "bachata": { label: "Bachata S4", badge: "badge-red" },
+    "hakux": { label: "hakuX", badge: "badge-cyan" },
+    "navegador": { label: "Pelo navegador", badge: "badge-lime" },
+    "nao-informado": { label: "Método não informado", badge: "" },
+    "classicos": { label: "Clássicos testados", badge: "badge-cyan" },
+    "guias": { label: "Guias", badge: "badge-amber" },
+    "noticias": { label: "Notícias", badge: "badge-lime" }
+  };
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function formatDatePT(iso) {
+    var d = new Date(iso + "T12:00:00");
+    if (isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  function formatViews(n) {
+    return Number(n).toLocaleString("pt-BR");
+  }
+
+  function watchUrl(videoId) {
+    return "https://www.youtube.com/watch?v=" + videoId;
+  }
+
+  function thumbUrl(videoId, size) {
+    return "https://i.ytimg.com/vi/" + videoId + "/" + (size || "hqdefault") + ".jpg";
+  }
+
+  function categoryBadge(key) {
+    var cat = CATEGORIES[key] || { label: key, badge: "" };
+    return el("span", "badge " + cat.badge, cat.label);
+  }
+
+  function normalize(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  }
+
+  function playIcon() {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1 1 0 0 0 0-1.76L9.56 4.26A1 1 0 0 0 8 5.14Z");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  /* Texto completo de um bloco (para busca) — mesma coleta usada no gerador/validador. */
+  function blockText(block) {
+    if (!block) return "";
+    var parts = [];
+    if (block.text) parts.push(block.text);
+    if (block.title) parts.push(block.title);
+    if (block.cite) parts.push(block.cite);
+    (block.items || []).forEach(function (it) {
+      if (typeof it === "string") parts.push(it);
+      else { if (it.q) parts.push(it.q); if (it.a) parts.push(it.a); if (it.label) parts.push(it.label); if (it.desc) parts.push(it.desc); }
+    });
+    if (block.caption) parts.push(block.caption);
+    (block.head || []).forEach(function (h) { parts.push(h); });
+    (block.rows || []).forEach(function (r) { r.forEach(function (c) { parts.push(c); }); });
+    (block.pros || []).forEach(function (p) { parts.push(p); });
+    (block.cons || []).forEach(function (p) { parts.push(p); });
+    return parts.join(" ");
+  }
+
+  function articleHaystack(post) {
+    var parts = [post.title, post.summary, post.lead, (post.tags || []).join(" ")];
+    (post.categories || []).forEach(function (c) {
+      var cat = CATEGORIES[c];
+      if (cat) parts.push(cat.label);
+    });
+    (post.body || []).forEach(function (b) { parts.push(blockText(b)); });
+    return normalize(parts.join(" "));
+  }
+
+  function gameHaystack(game) {
+    return normalize([
+      game.title, game.methodLabel, game.chipRef, game.platformOriginal,
+      game.desc, formatViews(game.views), (game.tags || []).join(" ")
+    ].join(" "));
+  }
+
+  /* Card de artigo — usado na home (destaques/grade). Linka a página estática. */
+  function articleCard(post, opts) {
+    opts = opts || {};
+    var card = el("article", "card" + (opts.featured ? " featured-card" : ""));
+
+    /* Sem vídeo correspondente, não há foto: só título e texto (nada de capa falsa). */
+    if (post.videoId) {
+      var media = el("div", "card-media");
+      var img = document.createElement("img");
+      img.width = 480; img.height = 360;
+      img.loading = "lazy"; img.decoding = "async"; img.alt = "";
+      img.src = thumbUrl(post.videoId, "hqdefault");
+      media.appendChild(img);
+      card.appendChild(media);
+    }
+
+    var body = el("div", "card-body");
+    var h3 = el("h3");
+    var link = el("a", null, post.title);
+    link.href = "posts/" + encodeURIComponent(post.slug) + ".html";
+    h3.appendChild(link);
+    body.appendChild(h3);
+    body.appendChild(el("p", "card-summary", post.summary));
+
+    var meta = el("p", "meta");
+    var catLabels = (post.categories || []).map(function (c) { return (CATEGORIES[c] || {}).label || c; });
+    if (catLabels.length) meta.appendChild(el("span", "meta-cats", catLabels.join(" · ")));
+    var time = el("time", null, formatDatePT(post.date));
+    time.setAttribute("datetime", post.date);
+    meta.appendChild(time);
+    meta.appendChild(el("span", null, post.readingTime + " min de leitura"));
+    body.appendChild(meta);
+
+    var foot = el("div", "card-foot");
+    var read = el("a", "btn btn-yellow btn-small", "Ler artigo");
+    read.href = link.href;
+    read.setAttribute("aria-label", "Ler artigo: " + post.title);
+    foot.appendChild(read);
+    body.appendChild(foot);
+    card.appendChild(body);
+    return card;
+  }
+
+  function initMenu() {
+    var toggle = document.querySelector("[data-menu-toggle]");
+    var nav = document.querySelector("[data-mobile-nav]");
+    if (!toggle || !nav) return;
+    function close() {
+      nav.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Abrir menu");
+    }
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("a")) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) {
+        close();
+        toggle.focus();
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 860 && nav.classList.contains("is-open")) close();
+    });
+  }
+
+  function initFooterYear() {
+    var y = document.querySelector("[data-year]");
+    if (y) y.textContent = String(new Date().getFullYear());
+  }
+
+  window.HailHelpers = {
+    CATEGORIES: CATEGORIES,
+    el: el,
+    formatDatePT: formatDatePT,
+    formatViews: formatViews,
+    watchUrl: watchUrl,
+    thumbUrl: thumbUrl,
+    categoryBadge: categoryBadge,
+    normalize: normalize,
+    playIcon: playIcon,
+    blockText: blockText,
+    articleHaystack: articleHaystack,
+    gameHaystack: gameHaystack,
+    articleCard: articleCard,
+    initMenu: initMenu,
+    initFooterYear: initFooterYear
+  };
+})();

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#F9F8F5">
+  <title>Painel — Hail Games</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/admin/assets/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/assets/admin.css">
+  <script src="/admin/assets/admin.js" defer></script>
+</head>
+<body class="admin" data-page="app">
+  <a class="adm-skip" href="#admin-main">Ir para o conteúdo do painel</a>
+
+  <header class="adm-top">
+    <div class="adm-wrap adm-top-inner">
+      <a class="adm-brand" href="#/painel" aria-label="Hail Games — painel, ir para o início">
+        <span class="adm-brand-name">Hail Games</span>
+        <span class="adm-brand-tag">Painel</span>
+      </a>
+      <nav class="adm-topnav" aria-label="Navegação do painel">
+        <a href="#/painel" data-nav="painel">Painel</a>
+        <a href="#/postagens" data-nav="postagens">Postagens</a>
+        <a href="#/estatisticas" data-nav="estatisticas">Estatísticas</a>
+        <a href="/" target="_blank" rel="noopener">Ver site <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="admin-main" class="adm-wrap adm-main" tabindex="-1">
+    <div id="view" class="adm-view" aria-live="off">
+      <p class="adm-muted">Carregando painel…</p>
+    </div>
+  </main>
+
+  <div class="adm-toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <nav class="adm-bottom" aria-label="Navegação do painel (celular)">
+    <a class="adm-bottom-item" href="#/painel" data-nav="painel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>
+      <span>Painel</span>
+    </a>
+    <a class="adm-bottom-item" href="#/postagens" data-nav="postagens">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+      <span>Postagens</span>
+    </a>
+    <a class="adm-bottom-item" href="#/estatisticas" data-nav="estatisticas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>Estatísticas</span>
+    </a>
+    <button class="adm-bottom-item" type="button" id="logout-btn" data-logout>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg>
+      <span>Sair</span>
+    </button>
+  </nav>
+
+  <dialog class="adm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title" data-dialog-title>Confirmar</h2>
+    <p class="adm-muted" data-dialog-text></p>
+    <div class="adm-dialog-actions">
+      <button class="adm-btn" type="button" data-dialog-cancel>Cancelar</button>
+      <button class="adm-btn adm-btn-danger-solid" type="button" data-dialog-ok>Confirmar</button>
+    </div>
+  </dialog>
+</body>
+</html>

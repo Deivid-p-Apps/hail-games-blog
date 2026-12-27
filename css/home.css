@@ -1,0 +1,267 @@
+/* Hail Games — homepage (Round 3): ficha de teste de banca.
+   Carregado só na home, depois de style.css. As páginas internas
+   continuam no tema anterior até aprovação desta direção. */
+body.home-page{
+  --paper:#F7F7F5;
+  --ink:#171310;
+  --red:#D93A22;
+  --yellow:#F5C518;
+  --green:#17685A;
+  --muted:#5C574E;
+  --line:rgba(23,19,16,.18);
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;
+  line-height:1.6;
+}
+body.home-page ::selection{background:var(--yellow);color:var(--ink)}
+body.home-page :focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:0}
+body.home-page a{color:var(--ink)}
+body.home-page a:hover{color:var(--red)}
+body.home-page h1,body.home-page h2,body.home-page h3,body.home-page h4{font-family:"Anton","Archivo",sans-serif}
+body.home-page .container{width:min(1180px,100% - 2.5rem)}
+
+/* ---------- Header ---------- */
+body.home-page .site-header{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:2px solid var(--ink)}
+body.home-page .header-inner{min-height:62px}
+body.home-page .logo-mark{display:none}
+body.home-page .logo{color:var(--ink)}
+body.home-page .logo-text{font-family:"Anton","Archivo",sans-serif;font-weight:400;font-size:1.55rem;letter-spacing:.01em;text-transform:uppercase}
+body.home-page .logo-text small{display:inline;margin-left:.6rem;font-family:"Archivo",sans-serif;font-weight:500;font-size:.82rem;letter-spacing:0;text-transform:none;color:var(--muted)}
+body.home-page .main-nav a{color:var(--ink);border-radius:0;font-size:.98rem}
+body.home-page .main-nav a:hover{background:transparent;color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+body.home-page .main-nav a.btn-nav-yt{background:var(--ink)!important;color:var(--paper)!important;border-radius:0}
+body.home-page .main-nav a.btn-nav-yt:hover{background:var(--red)!important;text-decoration:none}
+body.home-page .menu-toggle{border:2px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink)}
+body.home-page .mobile-nav{background:var(--paper);border-top:1px solid var(--line)}
+body.home-page .mobile-nav a{color:var(--ink);border-bottom:1px solid var(--line)}
+body.home-page .mobile-nav a:hover{background:#ECECE6}
+@media (min-width:861px){body.home-page .mobile-nav.is-open{display:none}}
+
+/* ---------- Hero: título, foto do último teste, texto ---------- */
+body.home-page .hero{background:var(--paper);border-bottom:2px solid var(--ink);overflow:visible}
+body.home-page .hero-inner{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem;
+  grid-template-areas:"copy" "media" "text";
+  padding:1.35rem 0 1.8rem;align-items:start;
+}
+body.home-page .hero-inner > *{min-width:0}
+body.home-page .hero-copy{grid-area:copy}
+body.home-page .hero-media{grid-area:media}
+body.home-page .hero-text{grid-area:text}
+body.home-page .hero-intro{margin:0 0 .55rem;font-size:.97rem;font-weight:700;color:var(--ink)}
+body.home-page .hero-intro::before{content:"";display:inline-block;width:.62rem;height:.62rem;background:var(--red);margin-right:.55rem}
+body.home-page .hero h1{
+  font-family:"Anton","Archivo",sans-serif;font-weight:400;
+  font-size:clamp(2.75rem,12.5vw,3.6rem);line-height:.98;letter-spacing:.005em;
+  text-transform:uppercase;margin:0;max-width:13ch;color:var(--ink);
+}
+body.home-page .hero-media{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+body.home-page .hero-media .media-link{display:block;position:relative}
+body.home-page .hero-media img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--ink);border-radius:0;background:#E7E7E1}
+body.home-page .stamp{
+  position:absolute;left:.9rem;top:.9rem;transform:rotate(-4deg);
+  border:3px solid var(--red);color:var(--red);background:rgba(247,247,245,.94);
+  padding:.42rem .65rem .36rem;font-family:"Archivo",sans-serif;font-weight:800;
+  font-size:.82rem;letter-spacing:.09em;text-transform:uppercase;line-height:1;
+}
+body.home-page .hero-media .play-badge{
+  position:absolute;left:auto;right:.9rem;top:auto;bottom:.9rem;transform:none;
+  width:52px;height:52px;border-radius:0;background:var(--ink);border:2px solid var(--paper);
+  display:grid;place-items:center;color:var(--paper);
+}
+body.home-page .hero-media .play-badge svg{width:22px;height:22px;margin-left:2px}
+body.home-page .hero-media .media-link:hover .play-badge,
+body.home-page .hero-media .media-link:focus-visible .play-badge{background:var(--red);color:var(--paper);transform:none}
+body.home-page .ficha-capa{margin:.65rem 0 0;font-size:.97rem;font-weight:600;line-height:1.5;color:var(--ink)}
+body.home-page .hero-lead{font-size:1.08rem;line-height:1.62;color:#37332D;max-width:62ch;margin:0 0 1.15rem}
+body.home-page .hero-lead strong{color:var(--ink)}
+body.home-page .hero-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.4rem;margin:0 0 1.3rem}
+body.home-page .btn-home-primary{
+  display:inline-flex;align-items:center;gap:.6rem;min-height:54px;padding:.8rem 1.35rem;
+  border-radius:0;background:var(--ink);color:var(--paper);border:2px solid var(--ink);
+  font-weight:700;font-size:1.02rem;text-decoration:none;
+}
+body.home-page .btn-home-primary svg{width:20px;height:20px;flex:0 0 20px}
+body.home-page .btn-home-primary:hover{background:var(--red);border-color:var(--red);color:var(--paper)}
+body.home-page .text-link{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;display:inline-block;padding:.7rem 0;line-height:1.45}
+body.home-page .text-link:hover{color:var(--red)}
+body.home-page .hero-stats{display:flex;flex-wrap:wrap;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;overflow:visible}
+body.home-page .hero-stats li{flex:1 1 150px;padding:.85rem 1rem 0 0;border:0;font-size:.94rem;color:var(--muted)}
+body.home-page .hero-stats b{display:inline;margin-right:.4em;font-family:"Archivo",sans-serif;font-size:1.05rem;font-weight:800;color:var(--ink)}
+body.home-page .hero-stats span{display:inline;font-size:.94rem;font-weight:500;color:var(--muted)}
+
+body.home-page .methods-line{border-bottom:1px solid var(--line);background:var(--paper)}
+body.home-page .methods-line p{margin:0;padding:1.1rem 0;font-size:1rem;line-height:1.6;color:#37332D;max-width:72ch}
+body.home-page .methods-line strong{color:var(--ink)}
+
+/* ---------- Seções ---------- */
+body.home-page .section{padding:3.2rem 0;background:var(--paper)}
+body.home-page .section-alt{background:var(--paper);border-top:2px solid var(--ink);border-bottom:0}
+body.home-page section[id]{scroll-margin-top:78px}
+body.home-page .section-head{max-width:46rem;margin-bottom:1.7rem}
+body.home-page .kicker{display:block;color:var(--ink);font-size:.97rem;font-weight:700;letter-spacing:0;text-transform:none;margin-bottom:.55rem}
+body.home-page .kicker::before{content:"";display:inline-block;width:.62rem;height:.62rem;background:var(--red);margin-right:.55rem}
+body.home-page .section-head h2{font-family:"Anton","Archivo",sans-serif;font-weight:400;font-size:clamp(1.95rem,6.5vw,2.9rem);line-height:1.02;text-transform:uppercase;margin:0 0 .6rem;color:var(--ink)}
+body.home-page .section-head p{color:var(--muted);font-size:1.04rem;line-height:1.6;margin:0}
+body.home-page .section-head p strong{color:var(--ink)}
+body.home-page .section-head-row{align-items:flex-end}
+
+/* ---------- Cards como índice editorial (sem caixa, sem sombra) ---------- */
+body.home-page .grid{display:block}
+body.home-page .card{
+  background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;
+  box-shadow:none;overflow:visible;display:grid;grid-template-columns:1fr;gap:1rem;
+  padding:1.5rem 0;transition:none;
+}
+body.home-page .card:hover{border-color:var(--line);transform:none}
+body.home-page .card-media{border:0;border-bottom:0;border-radius:0;background:#E7E7E1}
+body.home-page .card-media img{display:block;width:100%;height:100%;object-fit:cover;transition:none}
+body.home-page .card:hover .card-media img{transform:none}
+body.home-page .card-body{padding:0;gap:.55rem}
+body.home-page .card-body h3{font-family:"Anton","Archivo",sans-serif;font-weight:400;font-size:clamp(1.45rem,5vw,1.9rem);line-height:1.08;text-transform:uppercase;margin:0}
+body.home-page .card-body h3 a{color:var(--ink);text-decoration:none}
+body.home-page .card-body h3 a:hover{color:var(--red);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+body.home-page .card-summary{color:#403C35;font-size:1rem;line-height:1.6;margin:0;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.home-page .meta{font-size:.9rem;font-weight:500;color:var(--muted);gap:.35rem 1rem}
+body.home-page .meta .meta-cats{font-weight:700;color:var(--ink)}
+body.home-page .card-foot{margin-top:.35rem}
+body.home-page .card .btn{
+  border-radius:0;border:2px solid var(--ink);background:transparent;color:var(--ink);
+  min-height:48px;box-shadow:none;
+}
+body.home-page .card .btn:hover{background:var(--ink);color:var(--paper)}
+body.home-page .ficha{margin:0;font-size:.97rem;font-weight:600;line-height:1.5;color:var(--ink)}
+body.home-page .views{color:var(--muted);font-weight:600}
+
+/* Destaques: texto grande à esquerda, foto menor à direita */
+@media (min-width:760px){
+  body.home-page #featured-grid .card{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:2.5rem;align-items:start}
+  body.home-page #featured-grid .card-media{order:2;aspect-ratio:16/10}
+  body.home-page #featured-grid .card-body{order:1}
+  body.home-page #featured-grid .card-body h3{font-size:2.15rem}
+  body.home-page #articles-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 3rem}
+}
+
+/* Catálogo: linha com thumb pequena e ficha curta */
+body.home-page #catalog-grid .card{grid-template-columns:118px minmax(0,1fr);gap:1rem;padding:1.15rem 0;align-items:start}
+body.home-page #catalog-grid .card-media{aspect-ratio:4/3}
+body.home-page #catalogo .card-body h3{font-size:1.32rem}
+body.home-page #catalogo .card-summary{-webkit-line-clamp:2;font-size:.94rem}
+@media (min-width:760px){
+  body.home-page #catalog-grid .card{grid-template-columns:248px minmax(0,1fr);gap:1.8rem;padding:1.5rem 0}
+  body.home-page #catalogo .card-body h3{font-size:1.85rem}
+}
+
+/* ---------- Busca e filtros ---------- */
+body.home-page .toolbar{display:block;background:transparent;border:0;border-radius:0;padding:0;margin-bottom:1rem}
+body.home-page .search-box{max-width:40rem}
+body.home-page .search-box label{color:var(--muted)}
+body.home-page .search-input{
+  background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;
+  color:var(--ink);padding-left:2.5rem;min-height:54px;font-size:1.05rem;
+}
+body.home-page .search-input::placeholder{color:#7A756A}
+body.home-page .search-input:focus{outline:3px solid var(--red);outline-offset:2px;border-bottom-color:var(--red)}
+body.home-page .filter-label{margin:1.1rem 0 .6rem;font-size:.97rem;font-weight:700;color:var(--ink)}
+body.home-page .filter-row{gap:.5rem;flex-wrap:wrap}
+body.home-page .filter-btn{border-radius:0;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:.95rem}
+body.home-page .filter-btn:hover{color:var(--ink);border-color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+body.home-page .filter-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);text-decoration:none}
+body.home-page .result-count{color:var(--muted);font-weight:500}
+body.home-page .result-count b{color:var(--ink)}
+body.home-page .empty-state{border:1px dashed var(--ink);border-radius:0;background:transparent;color:var(--muted);text-align:left;padding:1.6rem}
+body.home-page .empty-state h3{font-family:"Anton","Archivo",sans-serif;color:var(--ink);text-transform:uppercase}
+body.home-page .empty-state p{margin-inline:0}
+
+/* ---------- Guias / passos / sobre ---------- */
+body.home-page .guides-grid{display:block}
+body.home-page .guide-chip{
+  display:block;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;
+  padding:1.1rem 0;min-height:0;color:var(--ink);text-decoration:none;
+}
+body.home-page .guide-chip:hover{border-color:var(--line);color:var(--ink)}
+body.home-page .guide-chip b{display:block;font-family:"Archivo",sans-serif;font-weight:800;font-size:1.18rem;margin-bottom:.25rem}
+body.home-page .guide-chip:hover b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+body.home-page .guide-chip span{color:var(--muted);font-size:.98rem;line-height:1.55}
+
+body.home-page .steps{display:grid;grid-template-columns:1fr;gap:1.8rem}
+body.home-page .step{background:transparent;border:0;border-top:3px solid var(--ink);border-radius:0;padding:1rem 0 0}
+body.home-page .step-num{display:none}
+body.home-page .step h3{font-family:"Anton","Archivo",sans-serif;font-weight:400;font-size:1.35rem;text-transform:uppercase;color:var(--ink)}
+body.home-page .step p{color:#403C35;font-size:1rem;line-height:1.65;margin:0}
+@media (min-width:820px){body.home-page .steps{grid-template-columns:repeat(3,1fr);gap:2.2rem}}
+
+body.home-page .about-grid p{color:#37332D}
+body.home-page .about-grid p strong{color:var(--ink)}
+body.home-page .about-stats{display:block}
+body.home-page .about-stats li{
+  background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;
+  padding:.8rem 0;display:flex;align-items:baseline;gap:1rem;
+}
+body.home-page .about-stats b{font-family:"Archivo",sans-serif;font-weight:800;font-size:1.35rem;color:var(--ink);flex:0 0 auto}
+body.home-page .about-stats span{font-size:.97rem;font-weight:500;color:var(--muted)}
+body.home-page .mt-cta .btn{border-radius:0}
+body.home-page .mt-cta .btn-red{background:var(--ink);color:var(--paper);border:2px solid var(--ink)}
+body.home-page .mt-cta .btn-red:hover{background:var(--red);border-color:var(--red);color:var(--paper)}
+body.home-page .mt-cta .btn-ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+body.home-page .mt-cta .btn-ghost:hover{background:var(--ink);color:var(--paper)}
+
+/* ---------- Comunidade: único bloco escuro, verde só aqui ---------- */
+body.home-page #comunidade{background:var(--ink);border-top:2px solid var(--ink);color:var(--paper)}
+body.home-page #comunidade .section-head h2{color:var(--paper)}
+body.home-page #comunidade .section-head p{color:#CFC8BA}
+body.home-page #comunidade .kicker{color:var(--paper)}
+body.home-page .community-grid{display:block}
+body.home-page .community-card{
+  background:transparent;border:0;border-top:1px solid rgba(247,247,245,.35);border-radius:0;
+  padding:1.5rem 0;display:block;
+}
+body.home-page .community-card .icon-badge{display:none}
+body.home-page .community-card h3{font-family:"Anton","Archivo",sans-serif;font-weight:400;font-size:1.6rem;text-transform:uppercase;color:var(--paper);margin:0 0 .5rem}
+body.home-page .community-card p{color:#D9D3C6;font-size:1.02rem;line-height:1.65;margin:0 0 1.1rem;max-width:68ch}
+body.home-page .community-card p strong{color:var(--paper)}
+body.home-page .community-card .btn{border-radius:0;min-height:52px}
+body.home-page .community-card .btn-telegram{background:transparent;color:var(--paper);border:2px solid var(--paper)}
+body.home-page .community-card .btn-telegram:hover{background:var(--paper);color:var(--ink)}
+body.home-page .community-card .btn-whats{background:var(--green);color:#fff;border:2px solid var(--green)}
+body.home-page .community-card .btn-whats:hover{background:#0F5A4A;border-color:#0F5A4A;color:#fff}
+
+/* ---------- CTA final ---------- */
+body.home-page .cta-band{
+  background:transparent;border:0;border-top:3px solid var(--red);border-radius:0;
+  padding:1.6rem 0 0;display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center;justify-content:space-between;
+}
+body.home-page .cta-band h2{font-family:"Anton","Archivo",sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(1.8rem,5vw,2.6rem);color:var(--ink)}
+body.home-page .cta-band p{color:var(--muted)}
+body.home-page .cta-band .btn-yellow{background:var(--ink);color:var(--paper);border:2px solid var(--ink);border-radius:0}
+body.home-page .cta-band .btn-yellow:hover{background:var(--red);border-color:var(--red);color:var(--paper)}
+
+/* ---------- Footer ---------- */
+body.home-page .site-footer{background:var(--ink);border-top:2px solid var(--ink);color:var(--paper)}
+body.home-page .site-footer .logo{color:var(--paper)}
+body.home-page .site-footer .logo-text small{color:#B9B2A4}
+body.home-page .footer-grid p{color:#CFC8BA}
+body.home-page .footer-grid h3{font-family:"Archivo",sans-serif;font-weight:800;font-size:1rem;color:var(--paper)}
+body.home-page .footer-links a{color:#CFC8BA}
+body.home-page .footer-links a:hover{color:var(--paper);text-decoration:underline;text-underline-offset:4px}
+body.home-page .footer-bottom{border-top:1px solid rgba(247,247,245,.25);color:#A79F91}
+
+/* ---------- Hero desktop: assimétrico, foto deslocada ---------- */
+@media (min-width:920px){
+  body.home-page .hero-inner{
+    grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+    grid-template-areas:"copy media" "text media";
+    column-gap:3.5rem;row-gap:1.6rem;padding:2.8rem 0 3rem;
+  }
+  body.home-page .hero h1{font-size:clamp(4rem,6.8vw,5.9rem);max-width:12ch}
+  body.home-page .hero-media{margin-top:3.2rem}
+  body.home-page .hero-lead{font-size:1.14rem;max-width:34rem}
+}
+@media (max-width:680px){
+  body.home-page .logo-text small{display:none}
+  body.home-page .section{padding:2.6rem 0}
+  body.home-page .hero-stats li{flex-basis:44%}
+}

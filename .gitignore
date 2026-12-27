@@ -1,0 +1,17 @@
+# Painel admin — nunca versionar credenciais, sessões, backups nem dados de runtime
+data/auth.json
+data/auth.json.tmp-*
+data/sessions*
+data/backups/
+data/stats.json
+data/activity.json
+data/*.tmp-*
+
+# Build de deploy (gerado por scripts/build-public.mjs e pela CI)
+dist/
+
+# Capturas de sites de terceiros usadas só como referência local
+screenshots/refs/
+
+node_modules/
+.DS_Store

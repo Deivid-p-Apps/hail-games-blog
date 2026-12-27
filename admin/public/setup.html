@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#F9F8F5">
+  <title>Primeiro acesso — Hail Games</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/admin/assets/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/assets/admin.css">
+  <script src="/admin/assets/auth.js" defer></script>
+</head>
+<body class="admin adm-auth-page" data-page="setup">
+  <main class="adm-auth">
+    <section class="adm-card adm-auth-card" aria-labelledby="auth-title">
+      <p class="adm-brand-line"><span class="adm-brand-name">Hail Games</span><span class="adm-brand-tag">Painel</span></p>
+      <p class="adm-kicker">Primeiro acesso</p>
+      <h1 id="auth-title">Crie a senha do administrador</h1>
+      <p class="adm-muted">Ainda não existe administrador neste servidor. Escolha uma senha com pelo menos 10 caracteres. Esta tela some assim que a conta é criada.</p>
+      <form id="auth-form" novalidate>
+        <div class="adm-field">
+          <label class="adm-label" for="password">Nova senha (mínimo de 10 caracteres)</label>
+          <input class="adm-input" id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="200" autofocus>
+          <p class="adm-hint">A senha não é gravada em texto: guardamos só um hash scrypt com salt aleatório.</p>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="password2">Repita a senha</label>
+          <input class="adm-input" id="password2" name="password2" type="password" autocomplete="new-password" required minlength="10" maxlength="200">
+        </div>
+        <p class="adm-alert" id="auth-error" role="alert" hidden></p>
+        <button class="adm-btn adm-btn-primary adm-btn-block" type="submit">Criar administrador e entrar</button>
+      </form>
+      <p class="adm-auth-foot">Em produção, use sempre HTTPS (proxy reverso com Caddy ou Nginx). <a href="/">Voltar ao site</a></p>
+    </section>
+  </main>
+</body>
+</html>
