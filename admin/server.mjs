@@ -19,7 +19,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   ROOT, CATEGORIES, CATEGORY_KEYS, parseMarkdown, blocksToMarkdown, parseFaqText, faqToText,
-  wordCount, readingTimeFor, slugify, toISODate, isValidISODate, SLUG_RE, VIDEO_ID_RE,
+  wordCount, collectTexts, readingTimeFor, slugify, toISODate, isValidISODate, SLUG_RE, VIDEO_ID_RE,
   loadWindowScript
 } from "../scripts/lib/post-utils.mjs";
 
@@ -509,7 +509,7 @@ function preparePost(input, existing) {
 
   const summary = cleanText(input.summary);
   if (summary.length > 320) err("summary", "O resumo pode ter no máximo 320 caracteres.");
-  else if (publishing && summary.length < 10) err("summary", "O resumo precisa ter pelo menos 10 caracteres.");
+  else if (publishing && (summary.length < 80 || summary.length > 180)) err("summary", `Para publicar, o resumo precisa ter entre 80 e 180 caracteres (atual: ${summary.length}).`);
 
   const lead = cleanText(input.lead);
   if (lead.length > 800) err("lead", "A linha de abertura (lead) pode ter no máximo 800 caracteres.");
@@ -565,13 +565,12 @@ function preparePost(input, existing) {
       const parsed = parseFaqText(input.faqText);
       parsed.errors.forEach((m) => err("faq", m));
       faq = parsed.items;
-      if (faq.length > 10) err("faq", "Use no máximo 10 perguntas no FAQ.");
+      if (faq.length > 3) err("faq", "Use no máximo 3 perguntas no FAQ (formato enxuto).");
       for (const it of faq) {
         if (it.q.length > 240) { err("faq", "Uma pergunta do FAQ passou de 240 caracteres."); break; }
         if (it.a.length > 1200) { err("faq", "Uma resposta do FAQ passou de 1.200 caracteres."); break; }
         if (it.q.length < 3 || it.a.length < 3) { err("faq", "Perguntas e respostas do FAQ precisam ter pelo menos 3 caracteres."); break; }
       }
-      if (faq.length > 0 && faq.length < 3) err("faq", "O FAQ precisa ter pelo menos 3 perguntas (ou deixe em branco para não ter FAQ).");
     }
   } else {
     faq = existing && Array.isArray(existing.faq) ? existing.faq : [];
@@ -616,12 +615,20 @@ function preparePost(input, existing) {
   post.readingTime = readingTimeFor(post);
   if (publishing && errors.length === 0) {
     const words = wordCount(post);
-    const min = isSeed ? 800 : 300;
-    if (words < min) err("body", `Para publicar, o texto precisa de pelo menos ${min} palavras (atual: ${words}).`);
+    /* Formato enxuto: mesmas regras do scripts/validate.mjs — o site precisa
+       continuar válido depois de publicar pelo painel. */
+    if (words < 200) err("body", `Para publicar, o texto precisa de pelo menos 200 palavras (atual: ${words}).`);
+    else if (words > 450) err("body", `Para publicar, o texto pode ter no máximo 450 palavras (atual: ${words}).`);
+    const fullText = `${title} ${summary} ${collectTexts(post)}`;
+    for (const banned of [/visualizaç/i, /não informado/i, /título e (a )?descrição/i, /estatísticas? do vídeo/i]) {
+      if (banned.test(fullText)) { err("body", "O formato enxuto não permite esse conteúdo no artigo (ex.: “não informado” ou estatísticas de vídeo)."); break; }
+    }
     if (!isValidISODate(post.date) || post.date < "2026-12-27") err("date", "Data de publicação inválida.");
-    /* Regras que mantêm o site sempre válido para os artigos de lançamento
-       (o validador exige FAQ >= 3 neles e o download oficial do Sonic). */
-    if (isSeed && faq.length < 3) err("faq", "Os artigos de lançamento precisam manter pelo menos 3 perguntas no FAQ.");
+    /* Regras que mantêm o conteúdo dos artigos de lançamento estável:
+       quem tem FAQ/download oficial não pode perdê-los pelo painel. */
+    if (isSeed && existing && Array.isArray(existing.faq) && existing.faq.length > 0 && faq.length === 0) {
+      err("faq", "Este artigo de lançamento tem um FAQ e ele não pode ser removido.");
+    }
     if (isSeed && existing && existing.download && !post.download) err("download", "Este artigo de lançamento tem um download oficial e ele não pode ser removido.");
   }
   return { errors, post, slug };

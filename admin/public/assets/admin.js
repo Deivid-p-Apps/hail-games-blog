@@ -348,7 +348,8 @@
       var initialBody = post ? (post.bodyMarkdown || "") : "";
       var slugTouched = !isNew;
       var saving = false;
-      var minWords = isSeed ? 800 : 300;
+      /* Formato enxuto: mesmas regras do servidor/validador (200–450 palavras). */
+      var minWords = 200, maxWords = 450;
 
       /* --- controles --- */
       var titleI = el("input", { class: "adm-input", id: "f-title", type: "text", maxlength: "140", autocomplete: "off", required: true, value: post ? post.title : "" });
@@ -441,8 +442,9 @@
         countEl.appendChild(document.createTextNode("≈ "));
         countEl.appendChild(el("strong", null, fmt(w) + (w === 1 ? " palavra" : " palavras")));
         countEl.appendChild(document.createTextNode(" · ≈ " + Math.max(1, Math.ceil(w / 200)) + " min de leitura"));
-        if (!isPublished) countEl.appendChild(document.createTextNode(" · mínimo para publicar: " + minWords + " palavras"));
+        if (!isPublished) countEl.appendChild(document.createTextNode(" · formato enxuto: entre " + minWords + " e " + maxWords + " palavras para publicar"));
         if (!isPublished && w < minWords) countEl.appendChild(el("span", null, " (faltam " + fmt(minWords - w) + ")"));
+        if (!isPublished && w > maxWords) countEl.appendChild(el("span", null, " (passam de " + fmt(w - maxWords) + ")"));
       }
       function onCountInput() { window.clearTimeout(countTimer); countTimer = window.setTimeout(updateCount, 100); }
       [leadI, bodyI, faqI].forEach(function (node) { node.addEventListener("input", onCountInput); });
@@ -570,7 +572,7 @@
             field({ id: "f-slug", label: "Slug (endereço)", control: slugI, hint: "Vira posts/<slug>.html. Só letras minúsculas, números e hífens; gerado pelo título até você editar." }),
             field({ id: "f-category", label: "Categoria", control: catI })
           ),
-          field({ id: "f-summary", label: "Resumo", optional: "(aparece nos cartões, na busca e no Google)", control: summaryI }),
+          field({ id: "f-summary", label: "Resumo", optional: "(aparece nos cartões, na busca e no Google; 80–180 caracteres para publicar)", control: summaryI }),
           field({ id: "f-lead", label: "Lead", optional: "(abertura em destaque; opcional)", control: leadI })
         ),
         el("section", { class: "adm-card", "aria-labelledby": "sec-texto" },
@@ -595,7 +597,7 @@
         ),
         el("section", { class: "adm-card", "aria-labelledby": "sec-faq" },
           el("h2", { id: "sec-faq" }, "Perguntas frequentes (FAQ)"),
-          field({ id: "f-faq", label: "Uma pergunta por linha, no formato pergunta | resposta", control: faqI, hint: "Opcional. Se preencher, use pelo menos 3 perguntas e separe pergunta e resposta com “ | ”." })
+          field({ id: "f-faq", label: "Uma pergunta por linha, no formato pergunta | resposta", control: faqI, hint: "Opcional. No formato enxuto, use no máximo 3 perguntas e separe pergunta e resposta com “ | ”." })
         )
       );
       frag.appendChild(form);
@@ -603,7 +605,7 @@
         secondaryBtn, primaryBtn,
         el("p", { class: "adm-hint" }, isPublished
           ? "Publicar atualiza o site na hora (HTML + índice). Despublicar tira a página do ar."
-          : "Publicar grava data/posts.json e regenera o site (mínimo de " + minWords + " palavras). Rascunho fica só no painel.")
+          : "Publicar grava data/posts.json e regenera o site (entre " + minWords + " e " + maxWords + " palavras). Rascunho fica só no painel.")
       ));
       renderInto(frag);
       updateCount();

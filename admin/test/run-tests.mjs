@@ -17,6 +17,7 @@ import crypto from "node:crypto";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { loadWindowScript } from "../../scripts/lib/post-utils.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const GENERATOR = path.join(ROOT, "scripts", "generate-posts.mjs");
@@ -25,6 +26,10 @@ const REAL_DATA = path.join(ROOT, "data", "posts.json");
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "hail-admin-test-"));
 const TEST_DATA = path.join(TMP, "posts.json");
 fs.copyFileSync(REAL_DATA, TEST_DATA);
+
+/* Contagens reais da fonte (nada de números mágicos frágeis). */
+const PUBLISHED_COUNT = JSON.parse(fs.readFileSync(TEST_DATA, "utf8")).posts.filter((p) => p.status === "published").length;
+const GAMES_COUNT = (loadWindowScript("js/catalog-data.js").HAIL_GAMES || []).length;
 
 const BROWSER_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36";
 const PASSWORD = crypto.randomBytes(12).toString("base64url"); // 16 chars, aleatória
@@ -100,13 +105,22 @@ async function test(name, fn) {
   }
 }
 
+/* Corpo dentro do formato enxuto (200–450 palavras no artigo completo):
+   mantém h2, lista, lista numerada e citação para conferir a renderização. */
 const makeLongBody = (extra = "") => {
   const para = "Este parágrafo existe apenas para o teste automatizado do painel administrativo do blog Hail Games e descreve como o jogo se comporta no celular durante a sessão de teste, sem inventar dados que o vídeo não informa. ";
   const parts = ["## Sobre este teste", extra + " " + para.repeat(2)];
-  for (let i = 1; i <= 4; i++) parts.push(`## Seção de teste ${i}`, para.repeat(3));
-  parts.push("- Primeiro item da lista de teste", "- Segundo item da lista de teste", "", "1. Primeiro passo numerado", "2. Segundo passo numerado", "", "> Uma citação de teste para conferir a renderização.", "", para.repeat(3));
+  for (let i = 1; i <= 2; i++) parts.push(`## Seção de teste ${i}`, para.repeat(2));
+  parts.push("## Detalhes finais do teste", para.repeat(1));
+  parts.push("- Primeiro item da lista de teste", "- Segundo item da lista de teste", "", "1. Primeiro passo numerado", "2. Segundo passo numerado", "", "> Uma citação de teste para conferir a renderização.");
   return parts.join("\n\n");
 };
+/* Corpo que estoura o máximo de 450 palavras do formato enxuto. */
+const makeOverBody = () => {
+  const para = "Este parágrafo existe apenas para o teste automatizado do painel administrativo do blog Hail Games e descreve como o jogo se comporta no celular durante a sessão de teste, sem inventar dados que o vídeo não informa. ";
+  return ["## Sobre este teste", para.repeat(19)].join("\n\n");
+};
+const SUMMARY_OK = "Resumo de teste do painel administrativo do blog do canal Hail Games para validar o formato enxuto.";
 
 let serverProc = null;
 let exitCode = 0;
@@ -233,11 +247,11 @@ async function main() {
       assert.equal(r2.status, 200); assert.match(r2.text, /id="view"/);
       assert.match(r2.text, /data-logout/);
     });
-    await test("com sessão: GET /api/posts lista os 10 artigos publicados", async () => {
+    await test(`com sessão: GET /api/posts lista os ${PUBLISHED_COUNT} artigos publicados`, async () => {
       const r = await admin.req("GET", "/api/posts");
       assert.equal(r.status, 200);
-      assert.equal(r.json.posts.length, 10);
-      assert.equal(r.json.counts.published, 10);
+      assert.equal(r.json.posts.length, PUBLISHED_COUNT);
+      assert.equal(r.json.counts.published, PUBLISHED_COUNT);
       assert.equal(r.json.counts.drafts, 0);
       assert.ok(r.json.categories.some((c) => c.key === "port-nativo"));
     });
@@ -305,7 +319,7 @@ async function main() {
 
     /* ============================================================ CSRF + POSTS */
     section("CSRF, validação e ciclo de vida das postagens");
-    const draftPayload = { title: TEST_TITLE, slug: TEST_SLUG, summary: "Resumo de teste do painel administrativo.", lead: "Lead de teste.", body: "## Título\n\nTexto curto de rascunho.", category: "guias", tags: "teste, painel", videoId: "", faqText: "", status: "draft" };
+    const draftPayload = { title: TEST_TITLE, slug: TEST_SLUG, summary: SUMMARY_OK, lead: "Lead de teste.", body: "## Título\n\nTexto curto de rascunho.", category: "guias", tags: "teste, painel", videoId: "", faqText: "", status: "draft" };
     await test("POST /api/posts sem X-CSRF-Token → 403; com token errado → 403", async () => {
       const r1 = await admin.req("POST", "/api/posts", { body: draftPayload });
       assert.equal(r1.status, 403);
@@ -335,9 +349,9 @@ async function main() {
       assert.equal(r.json.post.readingTime, Math.ceil(r.json.post.words / 200));
       const list = await admin.req("GET", "/api/posts");
       assert.equal(list.json.counts.drafts, 1);
-      assert.equal(list.json.counts.published, 10);
+      assert.equal(list.json.counts.published, PUBLISHED_COUNT);
     });
-    await test("validações rejeitam slug inválido/traversal, videoId, categoria, download http, FAQ e tag longa", async () => {
+    await test("validações rejeitam slug inválido/traversal, videoId, categoria, download http, FAQ (>3) e tag longa", async () => {
       const base = Object.assign({}, draftPayload, { title: "Outro teste", slug: "" });
       const cases = [
         [{ slug: "../etc/passwd" }, 400, /slug/i],
@@ -347,8 +361,8 @@ async function main() {
         [{ slug: "ok-slug", category: "hackeado" }, 400, /Categoria/i],
         [{ slug: "ok-slug", download: { label: "Baixar", url: "http://inseguro.test/apk", note: "x" } }, 400, /https/i],
         [{ slug: "ok-slug", download: { label: "Baixar", url: "javascript:alert(1)", note: "x" } }, 400, /https/i],
-        [{ slug: "ok-slug", faqText: "Pergunta sozinha? | Resposta." }, 400, /FAQ/i],
-        [{ slug: "ok-slug", faqText: "P1? | R1.\nP2? | R2." }, 400, /FAQ/i],
+        [{ slug: "ok-slug", faqText: "P1? | R1.\nP2? | R2.\nP3? | R3.\nP4? | R4." }, 400, /FAQ/i],
+        [{ slug: "ok-slug", status: "published", summary: "Resumo curto demais." }, 400, /resumo/i],
         [{ slug: "ok-slug", tags: "a".repeat(31) }, 400, /Tag/i]
       ];
       for (const [patch, status, re] of cases) {
@@ -363,10 +377,20 @@ async function main() {
       assert.equal(r.json.suggestion, TEST_SLUG + "-2");
       assert.match(r.json.error, /já existe/i);
     });
-    await test("publicar rascunho curto (<300 palavras) → 400 com mensagem clara", async () => {
-      const r = await admin.req("PUT", "/api/posts/" + testId, { body: Object.assign({}, draftPayload, { status: "published" }), csrf: true });
-      assert.equal(r.status, 400);
-      assert.match(r.json.error, /300 palavras/);
+    await test("publicar fora do formato enxuto (<200 ou >450 palavras, resumo curto, frase proibida) → 400 com mensagem clara", async () => {
+      const publish = (patch) => admin.req("PUT", "/api/posts/" + testId, { body: Object.assign({}, draftPayload, { status: "published" }, patch), csrf: true });
+      const short = await publish({});
+      assert.equal(short.status, 400);
+      assert.match(short.json.error, /200 palavras/);
+      const over = await publish({ body: makeOverBody() });
+      assert.equal(over.status, 400);
+      assert.match(over.json.error, /450 palavras/);
+      const shortSummary = await publish({ body: makeLongBody(), summary: "Resumo curto demais." });
+      assert.equal(shortSummary.status, 400);
+      assert.match(shortSummary.json.error, /resumo/i);
+      const banned = await publish({ body: makeLongBody("Quando o método não é informado no vídeo eu escrevo não informado. ") });
+      assert.equal(banned.status, 400);
+      assert.match(banned.json.error, /formato enxuto/i);
     });
     const fullPayload = () => Object.assign({}, draftPayload, {
       title: TEST_TITLE, body: makeLongBody("Aviso: <img src=x onerror=alert(1)> e <script>window.__xss=1</script>."),
@@ -392,12 +416,12 @@ async function main() {
       assert.ok(html.includes("&lt;img src=x onerror=alert(1)&gt;"), "texto do corpo deveria aparecer escapado");
       const data = fs.readFileSync(path.join(ROOT, "js", "posts-data.js"), "utf8");
       assert.ok(data !== before && data.includes(`"slug": "${TEST_SLUG}"`));
-      assert.equal((data.match(/"slug":/g) || []).length, 11);
+      assert.equal((data.match(/"slug":/g) || []).length, PUBLISHED_COUNT + 1);
       assert.equal((data.match(/"featured": true/g) || []).length, 3, "destaques mudaram de contagem");
       const v = runValidate(TEST_DATA);
       assert.equal(v.status, 0, "validate.mjs falhou:\n" + v.stdout.split("\n").filter((l) => l.includes("FALHA")).slice(0, 10).join("\n"));
       assert.match(v.stdout, /VALIDAÇÃO OK/);
-      assert.match(v.stdout, /11 publicados/);
+      assert.match(v.stdout, new RegExp(String(PUBLISHED_COUNT + 1) + " publicados"));
     });
     await test("editar título reflete no HTML e em js/posts-data.js; id, data e leitura permanecem estáveis", async () => {
       const before = (await admin.req("GET", "/api/posts/" + testId)).json.post;
@@ -442,10 +466,10 @@ async function main() {
       assert.equal(r2.status, 409);
       originalSeedSlug = featured.slug;
     });
-    await test("editar só o título de um artigo seed preserva a estrutura original (tabela etc.)", async () => {
+    await test("editar só o título de um artigo seed preserva os blocos, lead, FAQ e download", async () => {
       const id = "seed-sonic-rush-rescreened-android";
       const before = (await admin.req("GET", "/api/posts/" + id)).json.post;
-      assert.ok(before.body.some((b) => b.t === "table"), "seed deveria ter tabela");
+      assert.ok(Array.isArray(before.body) && before.body.length > 0, "seed deveria ter corpo em blocos");
       const r = await admin.req("PUT", "/api/posts/" + id, {
         csrf: true,
         body: {
@@ -456,8 +480,9 @@ async function main() {
       });
       assert.equal(r.status, 200, r.text);
       const after = (await admin.req("GET", "/api/posts/" + id)).json.post;
-      assert.ok(after.body.some((b) => b.t === "table"), "tabela perdida ao editar título");
-      assert.equal(after.body.length, before.body.length);
+      assert.deepEqual(after.body, before.body, "blocos alterados ao editar só o título");
+      assert.equal(after.lead, before.lead, "lead perdido");
+      assert.deepEqual(after.faq, before.faq, "FAQ perdido");
       assert.ok(after.download && after.download.url === before.download.url, "download perdido");
       const html = fs.readFileSync(path.join(ROOT, "posts", before.slug + ".html"), "utf8");
       assert.ok(html.includes(before.title + " (edição de teste)"));
@@ -474,7 +499,7 @@ async function main() {
       });
       assert.equal(back.status, 200, back.text);
     });
-    await test("artigos de lançamento: publicar sem FAQ (<3) ou sem o download do Sonic é bloqueado", async () => {
+    await test("artigos de lançamento: publicar sem FAQ ou sem o download do Sonic é bloqueado", async () => {
       const id = "seed-sonic-rush-rescreened-android";
       const before = (await admin.req("GET", "/api/posts/" + id)).json.post;
       const base = { title: before.title, slug: before.slug, summary: before.summary, lead: before.lead, body: before.bodyMarkdown, bodyUnchanged: true, category: before.categories[0], tags: before.tags.join(", "), videoId: before.videoId || "", download: before.download || null, faqText: before.faqText, status: "published" };
@@ -490,16 +515,16 @@ async function main() {
       const r2 = await admin.req("POST", "/api/posts", { rawBody: JSON.stringify(draftPayload), contentType: "text/plain", csrf: true });
       assert.equal(r2.status, 415);
     });
-    await test("excluir post de teste remove HTML, atualiza índice, volta a 10 publicados e validate.mjs passa", async () => {
+    await test(`excluir post de teste remove HTML, atualiza índice, volta a ${PUBLISHED_COUNT} publicados e validate.mjs passa`, async () => {
       const r = await admin.req("DELETE", "/api/posts/" + testId, { csrf: true });
       assert.equal(r.status, 200, r.text);
       assert.ok(!fs.existsSync(path.join(ROOT, "posts", TEST_SLUG + "-renomeado.html")), "HTML não foi apagado");
       assert.ok(!fs.existsSync(path.join(ROOT, "posts", TEST_SLUG + ".html")));
       const data = fs.readFileSync(path.join(ROOT, "js", "posts-data.js"), "utf8");
       assert.ok(!data.includes(TEST_SLUG));
-      assert.equal((data.match(/"slug":/g) || []).length, 10);
+      assert.equal((data.match(/"slug":/g) || []).length, PUBLISHED_COUNT);
       const list = await admin.req("GET", "/api/posts");
-      assert.equal(list.json.counts.published, 10);
+      assert.equal(list.json.counts.published, PUBLISHED_COUNT);
       assert.equal(list.json.counts.drafts, 0);
       const v = runValidate(REAL_DATA);
       assert.equal(v.status, 0, v.stdout.split("\n").filter((l) => l.includes("FALHA")).join("\n"));
@@ -572,9 +597,9 @@ async function main() {
       const refs = Object.fromEntries(s.topReferrers.map((x) => [x.host, x.views]));
       assert.equal(refs["www.google.com"], 1);
       assert.equal(refs["direct"], 2);
-      assert.equal(s.posts.published, 10);
+      assert.equal(s.posts.published, PUBLISHED_COUNT);
       assert.equal(s.posts.drafts, 0);
-      assert.equal(s.games, 28);
+      assert.equal(s.games, GAMES_COUNT);
       assert.ok(s.lastPosts.length >= 1 && s.activity.length >= 1);
     });
     await test("stats.json é gravado no disco (flush) com total 3", async () => {

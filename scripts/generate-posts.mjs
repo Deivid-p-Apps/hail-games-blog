@@ -6,16 +6,18 @@
               sitemap.xml + robots.txt (quando há --base absoluto)
               remove posts/<slug>.html de artigos que não estão mais publicados.
    Uso: node scripts/generate-posts.mjs [--base=https://seu-dominio] [--data=caminho/posts.json]
-   Sem --base, canonical/og:url saem relativos (resolvem na origem de deploy).
-   Com --base (ou SITE_URL), saem absolutos. Nunca usa domínio fictício. */
+   Por padrão o --base é a origem oficial de deploy (https://hailgames.pages.dev),
+   a mesma exigida pelo validador — assim o painel e os testes do admin nunca
+   regeneram o site com canonical relativo. Sobrescreva com --base ou SITE_URL. */
 import fs from "node:fs";
 import path from "node:path";
 import {
   ROOT, CATEGORIES, esc, readingTimeFor, SLUG_RE
 } from "./lib/post-utils.mjs";
 
+const DEFAULT_BASE = "https://hailgames.pages.dev";
 const baseArg = process.argv.find((a) => a.startsWith("--base="));
-const BASE = (baseArg ? baseArg.slice("--base=".length) : process.env.SITE_URL || "").replace(/\/+$/, "");
+const BASE = (baseArg ? baseArg.slice("--base=".length) : process.env.SITE_URL || DEFAULT_BASE).replace(/\/+$/, "");
 const dataArg = process.argv.find((a) => a.startsWith("--data="));
 const DATA_FILE = path.resolve(ROOT, dataArg ? dataArg.slice("--data=".length) : "data/posts.json");
 

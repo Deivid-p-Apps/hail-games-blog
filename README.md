@@ -3,8 +3,10 @@
 Site estático (HTML/CSS/JS puros, sem build e sem dependências npm) para o canal
 **Hail Games** ([@hail-games1](https://youtube.com/@hail-games1)) — 316 vídeos,
 1,75 mil inscritos. Cada artigo e jogo do catálogo afirma **somente** o que o
-vídeo informa no título ou na descrição; o que falta é rotulado
-**“não informado”** explicitamente.
+vídeo informa no título ou na descrição; no catálogo, o que falta é rotulado
+**“não informado”** explicitamente. Os artigos seguem o **formato enxuto**:
+200–450 palavras, resumo de 80–180 caracteres e FAQ opcional com no máximo 3
+perguntas.
 
 Além do site, o repositório traz um **painel admin próprio** (Node puro, sem
 dependências) para escrever, publicar e excluir postagens e ver estatísticas de
@@ -21,15 +23,17 @@ hospedagem estática, com ou sem o painel no ar.
    node scripts/generate-posts.mjs                      # gera posts/*.html + js/posts-data.js
    node scripts/generate-posts.mjs --base=https://SEU-DOMINIO   # canonical/OG absolutos (opcional)
    ```
-   Sem `--base`, os canonicals saem relativos (`./`, `../posts/<slug>.html`) e
-   resolvem na origem do deploy — nunca há domínio fictício no repositório.
+   Por padrão o gerador usa a origem oficial de deploy
+   (`https://hailgames.pages.dev`, a mesma exigida pelo validador), então
+   canonical/OG/sitemap saem absolutos — inclusive quando o painel admin ou os
+   testes regeneram o site. `--base`/`SITE_URL` sobrescrevem quando necessário.
 2. **Validar tudo:** `node scripts/validate.mjs` — deve terminar com
    “VALIDAÇÃO OK”. Ele confere, entre outras coisas: sincronia
    `data/posts.json` × `js/posts-data.js` × `posts/*.html`; slugs únicos
-   (`^[a-z0-9-]+$`); contagem de palavras × `readingTime` (mín. **800** nos 10
-   artigos de lançamento com `seed:true`; mín. **300** nos posts criados pelo
-   painel); `date` válida e `>= 2026-12-27`; FAQ com ≥ 3 perguntas quando
-   houver FAQ (obrigatório nos artigos de lançamento); `featured === 3`;
+   (`^[a-z0-9-]+$`); formato enxuto dos artigos (**200–450** palavras ×
+   `readingTime`, resumo **80–180** caracteres, FAQ com no **máximo 3**
+   perguntas e sem frases proibidas como “não informado” nos posts);
+   `date` válida e `>= 2026-12-27`; `featured === 3`;
    `videoId` e links do catálogo; links internos (arquivo **e** âncora `#id`);
    canonical, `og:image`/`twitter:image` https; exatamente um `<h1>` por HTML;
    JSON-LD parseável; `node --check` em todos os `.js`/`.mjs`; presença de
@@ -68,7 +72,7 @@ scripts/lib/post-utils.mjs  Utilitários compartilhados (categorias, markdown-li
 scripts/generate-posts.mjs  Gera posts/*.html e js/posts-data.js a partir de data/posts.json
 scripts/migrate-to-json.mjs Migração única js/posts-data.js → data/posts.json (já executada)
 scripts/validate.mjs        Validação estrutural completa (sem rede)
-data/posts.json             FONTE dos artigos (10 publicados de lançamento + rascunhos)
+data/posts.json             FONTE dos artigos (11 publicados: 10 de lançamento + 1; rascunhos)
 data/auth.json              Gerenciado pelo painel (hash scrypt; NÃO versionar — no .gitignore)
 data/stats.json             Estatísticas agregadas sem cookies (criado pelo painel)
 data/activity.json          Atividade recente do painel (criado pelo painel)
@@ -133,7 +137,7 @@ node admin/server.mjs
   branco; HTML nunca é interpretado), categoria (allowlist de 10), tags, ID de
   vídeo do YouTube (11 caracteres), bloco opcional de **download oficial**
   (label, url https, note, version, sourceLabel, sourceUrl), **FAQ** opcional
-  (uma por linha: `pergunta | resposta`; se houver, mínimo de 3) e contador de
+  (uma por linha: `pergunta | resposta`; no formato enxuto, no máximo 3) e contador de
   palavras ao vivo. Botões **Salvar rascunho** e **Publicar** (em post
   publicado: “Salvar alterações” e “Despublicar”).
 - **Regras ao publicar:** novo post recebe `date` = dia real (`YYYY-MM-DD`),
@@ -144,8 +148,9 @@ node admin/server.mjs
   `js/posts-data.js` e apaga HTML de posts despublicados/excluídos). Se o build
   falhar, o JSON é revertido. Os 3 posts em destaque não podem ser excluídos
   nem despublicados pelo painel (a home exige exatamente 3), e os artigos de
-  lançamento mantêm mínimo de 800 palavras, FAQ ≥ 3 e o download oficial do
-  Sonic.
+  lançamento mantêm o FAQ e o download oficial do Sonic (quando os têm).
+  Publicar exige o formato enxuto: 200–450 palavras, resumo de 80–180
+  caracteres e no máximo 3 perguntas no FAQ — as mesmas regras do validador.
 - **Estatísticas:** cartões hoje/7/30/total, gráfico de barras SVG dos últimos
   30 dias, páginas mais vistas (com título do post), origens (referrer) e nota
   explicando a contagem.
@@ -163,7 +168,7 @@ node admin/server.mjs
 | CSRF | Token aleatório de 32 bytes por sessão, exigido no header `X-CSRF-Token` em **toda** mutação autenticada (POST/PUT/DELETE, inclusive logout); comparação em tempo constante. Sem token/token errado → `403`. Se houver header `Origin`, ele precisa ser a mesma origem (também em login/setup). Login/setup exigem `Content-Type: application/json`. |
 | Rate limit de login | Por IP (socket; `X-Forwarded-For` só com `TRUST_PROXY=1`): 5 falhas em 15 min → bloqueio com `429` + `Retry-After`; cada falha extra dobra o bloqueio (30 s → 60 s → … até 15 min). Resposta de erro é sempre genérica (“Credenciais inválidas.”), sem revelar usuário. |
 | Corpo e timeouts | JSON limitado a 256 KB (track: 8 KB) → `413`; `Content-Type` errado → `415`; JSON inválido → `400`. `requestTimeout` 30 s, `headersTimeout` 20 s, `keepAliveTimeout` 15 s. |
-| Validação | Slug `^[a-z0-9]+(-[a-z0-9]+)*$` (máx. 80; sem barras, pontos ou acentos → sem path traversal), título ≤ 140, resumo ≤ 320, lead ≤ 800, corpo ≤ 60.000, categoria na allowlist, até 8 tags de ≤ 30, `videoId ^[A-Za-z0-9_-]{11}$`, URLs de download **somente https**, FAQ ≤ 10 itens com limites, unicidade de slug (409 + sugestão `-2`). |
+| Validação | Slug `^[a-z0-9]+(-[a-z0-9]+)*$` (máx. 80; sem barras, pontos ou acentos → sem path traversal), título ≤ 140, resumo ≤ 320 (80–180 ao publicar), lead ≤ 800, corpo ≤ 60.000, categoria na allowlist, até 8 tags de ≤ 30, `videoId ^[A-Za-z0-9_-]{11}$`, URLs de download **somente https**, FAQ ≤ 3 itens com limites, palavras 200–450 e frases proibidas do formato enxuto ao publicar, unicidade de slug (409 + sugestão `-2`). |
 | Saída | O painel **só** cria DOM com `createElement`/`textContent` (nunca `innerHTML` com dados da API). O gerador escapa todo texto com escape HTML (`& < > " '`). O JS do site também usa `textContent`. |
 | Headers | `Content-Security-Policy` restritiva no painel/API (`default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`/`Resource-Policy: same-origin`, `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store` no HTML/API e `Strict-Transport-Security` quando HTTPS. **Sem CORS** (nenhum `Access-Control-Allow-Origin`). Rotas desconhecidas `404`; método errado `405` + `Allow`. |
 | Estático same-origin | Quando `SERVE_SITE=1`, o servidor só entrega allowlist de caminhos públicos (`/`, `/index.html`, `/configuracoes.html`, `/post.html`, `/favicon.svg`, `/posts/<slug>.html`, `/css/*`, `/js/*`, `/assets/*`); `data/`, `admin/`, `scripts/` etc. respondem `404`. |
@@ -428,17 +433,19 @@ curl -s -o /dev/null -w "API sem sessão: %{http_code}\n" http://127.0.0.1:8787/
 
 - **Novo artigo pelo painel:** `http://127.0.0.1:8787/admin` → Postagens →
   Nova postagem. É o caminho recomendado: valida, gera o HTML e atualiza o
-  índice sozinho (mín. 300 palavras para publicar; FAQ ≥ 3 se houver FAQ).
+  índice sozinho (200–450 palavras para publicar; FAQ opcional com no máximo 3
+  perguntas).
 - **Novo artigo sem o painel:** edite `data/posts.json` (ou converta blocos
   estruturados) e rode `node scripts/generate-posts.mjs` + `validate.mjs`.
   O corpo é uma lista de blocos: `p`, `h2`, `h3`, `ul`, `ol`, `quote`, `note`,
   `table`, `proscons`, `links` (o FAQ fica no campo `faq: [{q,a}]` e o download
   em `download`). `featured: true` deve existir em **exatamente 3** artigos.
 - **Artigos de lançamento (`seed: true`):** os 10 primeiros, com `date`
-  `2026-12-27`, mínimo de 800 palavras e FAQ ≥ 3. Foram migrados de
+  `2026-12-27`, no formato enxuto (200–450 palavras). Foram migrados de
   `js/posts-data.js` por `scripts/migrate-to-json.mjs`; o editor do painel
   preserva os blocos estruturados (tabelas, notas, links) quando o corpo não é
-  alterado.
+  alterado, e o painel bloqueia a remoção do FAQ/download oficial que um seed
+  já tem.
 - **Botão de download oficial:** campo `download` do artigo
   (`{ label, url, sourceLabel?, sourceUrl?, version?, note }`), como em
   `sonic-rush-rescreened-android` (release `v0.9.3-beta` no GitHub do projeto).

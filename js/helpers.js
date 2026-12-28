@@ -150,27 +150,50 @@
     var toggle = document.querySelector("[data-menu-toggle]");
     var nav = document.querySelector("[data-mobile-nav]");
     if (!toggle || !nav) return;
-    function close() {
+    var root = document.documentElement;
+    function isOpen() { return nav.classList.contains("is-open"); }
+    /* Painel cobre o conteúdo enquanto aberto: rolagem da página travada. */
+    function open() {
+      nav.classList.add("is-open");
+      toggle.setAttribute("aria-expanded", "true");
+      toggle.setAttribute("aria-label", "Fechar menu");
+      root.classList.add("menu-lock");
+    }
+    function close(refocus) {
       nav.classList.remove("is-open");
       toggle.setAttribute("aria-expanded", "false");
       toggle.setAttribute("aria-label", "Abrir menu");
+      root.classList.remove("menu-lock");
+      if (refocus) toggle.focus();
     }
     toggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("is-open");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+      if (isOpen()) close(false); else open();
     });
     nav.addEventListener("click", function (e) {
-      if (e.target.closest && e.target.closest("a")) close();
+      if (e.target.closest && e.target.closest("a")) close(false);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("is-open")) {
-        close();
-        toggle.focus();
+      if (!isOpen()) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close(true);
+        return;
+      }
+      /* Foco preso no menu: Tab/Shift+Tab ciclam entre o botão e os links. */
+      if (e.key === "Tab") {
+        var items = [toggle].concat(Array.prototype.slice.call(nav.querySelectorAll("a")));
+        var idx = items.indexOf(document.activeElement);
+        if (e.shiftKey && idx <= 0) {
+          e.preventDefault();
+          items[items.length - 1].focus();
+        } else if (!e.shiftKey && (idx === -1 || idx === items.length - 1)) {
+          e.preventDefault();
+          items[0].focus();
+        }
       }
     });
     window.addEventListener("resize", function () {
-      if (window.innerWidth > 860 && nav.classList.contains("is-open")) close();
+      if (window.innerWidth > 860 && isOpen()) close(false);
     });
   }
 
