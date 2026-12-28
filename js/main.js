@@ -9,14 +9,17 @@
   H.initMenu();
   H.initFooterYear();
 
-  /* Contagens dinâmicas de jogos (hero, catálogo e sobre). */
-  document.querySelectorAll("[data-games-count]").forEach(function (el) {
-    el.textContent = String(GAMES.length);
-  });
+  function renderCounts() {
+    document.querySelectorAll("[data-games-count]").forEach(function (el) {
+      el.textContent = String(GAMES.length);
+    });
+  }
 
   /* ---------- Destaques: exatamente os artigos com featured:true ---------- */
   var featuredGrid = document.getElementById("featured-grid");
-  if (featuredGrid) {
+  function renderFeatured() {
+    if (!featuredGrid) return;
+    featuredGrid.textContent = "";
     POSTS.filter(function (p) { return p.featured; }).forEach(function (p) {
       featuredGrid.appendChild(H.articleCard(p, { featured: true }));
     });
@@ -37,6 +40,7 @@
   function buildFilters(containerId, keys, onChange) {
     var box = document.getElementById(containerId);
     if (!box) return;
+    box.textContent = "";
     var options = [{ value: "todos", label: "Todos" }].concat(
       keys.map(function (k) { return { value: k, label: (H.CATEGORIES[k] || {}).label || k }; })
     );
@@ -67,7 +71,8 @@
   var articleCount = document.getElementById("article-count");
   var articleSearch = document.getElementById("article-search");
   var activeArticleCat = "todos";
-  var articleHaystacks = new Map(POSTS.map(function (p) { return [p.slug, H.articleHaystack(p)]; }));
+  var articleHaystacks = new Map();
+  function rebuildArticleHaystacks() { articleHaystacks = new Map(POSTS.map(function (p) { return [p.slug, H.articleHaystack(p)]; })); }
 
   function renderArticles() {
     if (!articleGrid) return;
@@ -85,10 +90,19 @@
       articleCount.appendChild(document.createTextNode(list.length === 1 ? " artigo encontrado" : " artigos encontrados"));
     }
   }
-  buildFilters("article-filters", presentKeys(POSTS, "categories"), function (v) {
-    activeArticleCat = v;
-    renderArticles();
-  });
+  function buildArticleFilters() {
+    var keys = presentKeys(POSTS, "categories");
+    if (activeArticleCat !== "todos" && keys.indexOf(activeArticleCat) === -1) activeArticleCat = "todos";
+    buildFilters("article-filters", keys, function (v) {
+      activeArticleCat = v;
+      renderArticles();
+    });
+    if (activeArticleCat !== "todos") {
+      document.querySelectorAll("#article-filters .filter-btn").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.value === activeArticleCat ? "true" : "false");
+      });
+    }
+  }
   if (articleSearch) articleSearch.addEventListener("input", renderArticles);
   var articlesReset = document.getElementById("articles-reset");
   if (articlesReset) articlesReset.addEventListener("click", function () {
@@ -98,7 +112,6 @@
     renderArticles();
     if (articleSearch) articleSearch.focus();
   });
-  renderArticles();
 
   /* ---------- Catálogo (somente vídeos verificados) ---------- */
   function gameCard(game) {
@@ -143,7 +156,8 @@
   var catalogCount = document.getElementById("catalog-count");
   var catalogSearch = document.getElementById("catalog-search");
   var activeCatalogFilter = "todos";
-  var gameHaystacks = new Map(GAMES.map(function (g) { return [g.videoId, H.gameHaystack(g)]; }));
+  var gameHaystacks = new Map();
+  function rebuildGameHaystacks() { gameHaystacks = new Map(GAMES.map(function (g) { return [g.videoId, H.gameHaystack(g)]; })); }
 
   function renderCatalog() {
     if (!catalogGrid) return;
@@ -161,10 +175,19 @@
       catalogCount.appendChild(document.createTextNode(list.length === 1 ? " jogo verificado" : " jogos verificados"));
     }
   }
-  buildFilters("catalog-filters", presentKeys(GAMES, "methodKey"), function (v) {
-    activeCatalogFilter = v;
-    renderCatalog();
-  });
+  function buildCatalogFilters() {
+    var keys = presentKeys(GAMES, "methodKey");
+    if (activeCatalogFilter !== "todos" && keys.indexOf(activeCatalogFilter) === -1) activeCatalogFilter = "todos";
+    buildFilters("catalog-filters", keys, function (v) {
+      activeCatalogFilter = v;
+      renderCatalog();
+    });
+    if (activeCatalogFilter !== "todos") {
+      document.querySelectorAll("#catalog-filters .filter-btn").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.value === activeCatalogFilter ? "true" : "false");
+      });
+    }
+  }
   if (catalogSearch) catalogSearch.addEventListener("input", renderCatalog);
   var catalogReset = document.getElementById("catalog-reset");
   if (catalogReset) catalogReset.addEventListener("click", function () {
@@ -174,5 +197,30 @@
     renderCatalog();
     if (catalogSearch) catalogSearch.focus();
   });
-  renderCatalog();
+  function renderAll() {
+    renderCounts();
+    renderFeatured();
+    rebuildArticleHaystacks();
+    buildArticleFilters();
+    renderArticles();
+    rebuildGameHaystacks();
+    buildCatalogFilters();
+    renderCatalog();
+  }
+  renderAll();
+
+  /* Dados vivos do Supabase (js/supabase-data.js): quando chegam, a home
+     re-renderiza com posts/catálogo atualizados; sem eles, fica o estático. */
+  document.addEventListener("hail:data-updated", function () {
+    POSTS = window.HAIL_POSTS || POSTS;
+    GAMES = window.HAIL_GAMES || GAMES;
+    var focused = document.activeElement;
+    var focusBox = focused && focused.closest ? focused.closest(".filter-row") : null;
+    var focusValue = focusBox && focused.dataset ? focused.dataset.value : null;
+    renderAll();
+    if (focusBox && focusValue != null) {
+      var again = focusBox.querySelector('[data-value="' + focusValue + '"]');
+      if (again) again.focus();
+    }
+  });
 })();

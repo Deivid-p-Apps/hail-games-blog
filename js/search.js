@@ -15,7 +15,7 @@
   var GROUP_LABEL = { article: "Artigos", game: "Jogos", page: "Páginas" };
   var LIMIT = { article: 6, game: 8, page: 6 };
 
-  var index = null;          // array de entradas {type,title,subtitle,href,hay,titleHay,tagsHay,order,external}
+  var index = null; // array de entradas {type,title,subtitle,href,hay,titleHay,tagsHay,order,external}
   var metrics = { indexMs: 0, openMs: 0, searchMs: 0, warmed: false };
 
   function nfc(str) { return H.normalize(String(str == null ? "" : str)); }
@@ -29,7 +29,7 @@
     var entries = [];
     var posts = window.HAIL_POSTS || [];
     posts.forEach(function (p) {
-      var faqText = (p.faq || []).map(function (it) { return (it.q || "") + " " + (it.a || ""); }).join(" ");
+      var faqText = (p.faq || []).map(function (it) { return it && typeof it === "object" ? (it.q || "") + " " + (it.a || "") : ""; }).join(" ");
       var tags = (p.tags || []).join(" ");
       var hay = H.articleHaystack(p) + " " + nfc(faqText);
       var sub = [catLabels(p), H.formatDatePT(p.date), (p.readingTime || 1) + " min de leitura"].filter(Boolean).join(" · ");
@@ -37,7 +37,7 @@
         type: "article",
         title: p.title,
         subtitle: sub,
-        href: REL_BASE + "posts/" + encodeURIComponent(p.slug) + ".html",
+        href: REL_BASE + (p.hasStaticPage === false ? "post.html?slug=" + encodeURIComponent(p.slug) : "posts/" + encodeURIComponent(p.slug) + ".html"),
         hay: hay,
         titleHay: nfc(p.title),
         tagsHay: nfc(tags),
@@ -171,6 +171,10 @@
 
   /* ---------- DOM do overlay (criado uma vez, só quando a página carrega) ---------- */
   var overlay, dialog, input, resultsEl, statusEl, countEl, openerEl = null, lastFocused = null;
+  document.addEventListener("hail:data-updated", function () {
+    index = null;
+    if (overlay && !overlay.hidden && input) render(input.value);
+  });
   var optionEls = [];
   var activeIndex = -1;
   var debounceTimer = 0;

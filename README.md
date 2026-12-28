@@ -278,6 +278,24 @@ curl -s -b /tmp/cj -H "X-CSRF-Token: $CSRF" -H 'Content-Type: application/json' 
   $B/api/posts
 ```
 
+## Dados vivos do Supabase (somente leitura)
+
+O site continua estático (páginas geradas com OG absolutos — a prévia do
+WhatsApp/Telegram lê o HTML, sem JavaScript). Depois que a página carrega,
+`js/supabase-data.js` busca os posts publicados e o catálogo no projeto
+Supabase `hailgames` (PostgREST, chave **publishable** pública, RLS somente
+leitura) e atualiza home, catálogo e busca sem redeploy: post novo publicado
+no Supabase aparece na home. Resposta OK e não-vazia do Supabase é a
+verdade (post despublicado/apagado sai da home); se o Supabase estiver fora
+ou pausado (plano free pausa por inatividade), o site segue com os dados
+estáticos embutidos (`js/posts-data.js`/`js/catalog-data.js`) — nunca fica
+vazio. Timeout de 6s. A chave secreta nunca vai para o site; escrita só pela
+conta do dono. Artigo que existe só no Supabase abre no leitor dinâmico
+`post.html?slug=...` (renderizado com `textContent`); nesse caminho a
+prévia de compartilhamento é a genérica de `post.html` (OG genérico +
+noindex), até o artigo ganhar página estática no próximo
+`generate-posts` + deploy, quando passa a ter prévia rica própria.
+
 ## Busca global (Ctrl/Cmd+K ou “/”)
 
 - Botão no header de **todas** as páginas (ícone no celular; ícone + “Buscar” +

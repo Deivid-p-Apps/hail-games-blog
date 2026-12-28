@@ -417,6 +417,7 @@ for (const post of POSTS) {
   <script src="../js/helpers.js"></script>
   <script src="../js/posts-data.js" defer></script>
   <script src="../js/catalog-data.js" defer></script>
+  <script src="../js/supabase-data.js" defer></script>
   <script src="../js/page.js" defer></script>
   <script src="../js/search.js" defer></script>
   <script src="../js/nye.js" defer></script>

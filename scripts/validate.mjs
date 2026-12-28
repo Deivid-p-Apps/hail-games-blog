@@ -377,6 +377,110 @@ for (const rel of htmls) {
   }
 }
 
+
+/* ---------------------------------------------------------------- supabase */
+console.log("Dados vivos do Supabase (somente leitura, fallback estático):");
+{
+  const supaPath = path.join(ROOT, "js", "supabase-data.js");
+  ok(fs.existsSync(supaPath), "js/supabase-data.js ausente");
+  const supa = fs.existsSync(supaPath) ? fs.readFileSync(supaPath, "utf8") : "";
+  ok(supa.includes("https://osmyxjvtiaccsgnyxtrc.supabase.co/rest/v1/") || supa.includes("osmyxjvtiaccsgnyxtrc.supabase.co"), "supabase-data.js sem URL do projeto hailgames");
+  ok(supa.includes("sb_publishable_"), "supabase-data.js sem chave publishable pública");
+  ok(!/sb_secret_[A-Za-z0-9]|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/.test(supa), "supabase-data.js contém chave secreta/JWT (proibido)");
+  ok(!/linkmonetizado/.test(supa), "supabase-data.js não pode conter script de monetização");
+  ok(supa.includes("AbortController") && supa.includes("hail:data-updated"), "supabase-data.js sem timeout/evento de atualização (fallback)");
+  ok(supa.includes("status=eq.published"), "supabase-data.js deve buscar só posts publicados");
+  for (const rel of ["index.html", "configuracoes.html", "post.html"]) {
+    ok(fs.readFileSync(path.join(ROOT, rel), "utf8").includes("js/supabase-data.js"), `${rel} sem js/supabase-data.js`);
+  }
+  for (const rel of htmls.filter((h) => h.startsWith("posts/"))) {
+    ok(fs.readFileSync(path.join(ROOT, rel), "utf8").includes("../js/supabase-data.js"), `${rel} sem ../js/supabase-data.js`);
+  }
+  ok(fs.readFileSync(path.join(ROOT, "js", "main.js"), "utf8").includes("hail:data-updated"), "main.js não escuta hail:data-updated");
+  ok(fs.readFileSync(path.join(ROOT, "js", "search.js"), "utf8").includes("hail:data-updated"), "search.js não invalida índice em hail:data-updated");
+
+  /* Testes comportamentais (sem rede): mapeamento, malformados, remoção. */
+  {
+    const vm = await import("node:vm");
+    const sandbox = { console, setTimeout, clearTimeout, Promise, URL };
+    sandbox.window = sandbox;
+    sandbox.HAIL_SUPABASE_DISABLE = true;
+    vm.createContext(sandbox);
+    vm.runInContext(supa, sandbox, { filename: "supabase-data.js" });
+    const S = sandbox.HailSupabase;
+    ok(!!S, "HailSupabase não exposto");
+    ok(S.mapPost({ slug: "Bad Slug!", title: "x" }) === null, "mapPost aceitou slug inválido");
+    const malformed = S.mapPost({
+      slug: "post-teste", title: "Teste", video_id: "../../etc", cover_path: "javascript:alert(1)",
+      download: { url: "javascript:alert(1)" },
+      body: [{ t: "p", text: "oi" }, { t: "table", rows: ["x", [1, "y"]] }, null, { t: "script", text: "x" }],
+      faq: [null, { q: "q", a: "a" }], categories: ["noticias", 42], sort_order: 5
+    });
+    ok(malformed && malformed.videoId === null, "mapPost não rejeitou video_id inválido");
+    ok(malformed && malformed.cover === null, "mapPost não rejeitou cover javascript:");
+    ok(malformed && malformed.download === null, "mapPost não rejeitou download javascript:");
+    ok(malformed && malformed.body.length === 2 && Array.isArray(malformed.body[1].rows[0]), "mapPost não saneou body malformado");
+    ok(malformed && malformed.faq.length === 1, "mapPost não saneou faq malformado");
+    const live = [
+      S.mapPost({ slug: "novo-post", title: "Novo", sort_order: 0 }),
+      S.mapPost({ slug: "antigo", title: "Antigo atualizado", sort_order: 1 }),
+      S.mapPost({ slug: "novo-post", title: "Duplicado", sort_order: 2 })
+    ];
+    const applied = S.applyLive([{ slug: "antigo", cover: "assets/covers/x.jpg" }, { slug: "removido" }], live, "slug");
+    ok(applied.length === 2, "applyLive não deduplicou/removeu ausente (unpublish)");
+    ok(applied[0].slug === "novo-post" && applied[0].hasStaticPage === false, "applyLive: post novo sem hasStaticPage=false");
+    ok(applied[1].hasStaticPage === true && applied[1].cover === "assets/covers/x.jpg", "applyLive: capa estática não reaproveitada");
+    const games = S.applyLive([], [S.mapGame({ title: "G", video_id: "abc123XYZ-_", sort_order: 0 })], "videoId");
+    ok(games.length === 1, "applyLive jogos falhou");
+    ok(S.mapPost({ slug: "x-teste", title: "X", cover_path: "assets/../../favicon.svg" }).cover === null,
+      "mapPost aceitou cover com ..");
+    ok(S.mapPost({ slug: "x-teste", title: "X", cover_path: "https://user:pass@evil.test/a.jpg" }).cover === null,
+      "mapPost aceitou cover https com credenciais");
+    /* Refresh duplo idempotente + evento só com mudança + fallback. */
+    {
+      const rows = [{ slug: "so-supabase", title: "Novo", sort_order: 0, published_at: "2026-12-28T00:00:00Z" }];
+      let events = 0;
+      const sb2 = { console, setTimeout, clearTimeout, Promise, URL,
+        CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
+        document: { dispatchEvent() { events++; return true; } },
+        fetch: (url) => Promise.resolve({ ok: true, json: () => Promise.resolve(url.includes("/posts?") ? rows : []) }) };
+      sb2.window = sb2;
+      sb2.HAIL_POSTS = [{ slug: "estatico", title: "Estático" }];
+      sb2.HAIL_GAMES = [];
+      sb2.HAIL_SUPABASE_DISABLE = true;
+      vm.createContext(sb2);
+      vm.runInContext(supa, sb2, { filename: "supabase-data.js" });
+      const r1 = await sb2.HailSupabase.refresh();
+      ok(sb2.HAIL_POSTS.length === 1 && sb2.HAIL_POSTS[0].hasStaticPage === false,
+        "refresh: post só-Supabase deveria ter hasStaticPage=false");
+      const r2 = await sb2.HailSupabase.refresh();
+      ok(sb2.HAIL_POSTS[0].hasStaticPage === false, "refresh duplo quebrou hasStaticPage (link 404)");
+      ok(r1.changed === true && r2.changed === false && events === 1,
+        `evento deveria disparar só com mudança (r1=${r1.changed} r2=${r2.changed} eventos=${events})`);
+      const sb3 = { console, setTimeout, clearTimeout, Promise, URL,
+        fetch: () => Promise.reject(new Error("down")) };
+      sb3.window = sb3;
+      sb3.HAIL_POSTS = [{ slug: "estatico", title: "Estático" }];
+      sb3.HAIL_GAMES = [{ videoId: "abc123XYZ-_" }];
+      sb3.HAIL_SUPABASE_DISABLE = true;
+      vm.createContext(sb3);
+      vm.runInContext(supa, sb3, { filename: "supabase-data.js" });
+      const r3 = await sb3.HailSupabase.refresh();
+      ok(r3.source === "static" && sb3.HAIL_POSTS.length === 1 && sb3.HAIL_GAMES.length === 1,
+        "fallback em erro de rede não manteve dados estáticos");
+    }
+    /* Anti-segredo em todo o JS/HTML público, não só supabase-data.js. */
+    for (const rel of [...htmls, ...fs.readdirSync(path.join(ROOT, "js")).filter((f) => f.endsWith(".js")).map((f) => "js/" + f)]) {
+      const t = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      ok(!/sb_secret_[A-Za-z0-9]|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/.test(t),
+        `${rel} contém chave secreta/JWT (proibido)`);
+    }
+
+  }
+  const gi = fs.readFileSync(path.join(ROOT, ".gitignore"), "utf8");
+  ok(gi.includes("admin-php/private/config.php"), ".gitignore sem admin-php/private/config.php");
+}
+
 /* ---------------------------------------------------------------- placeholders */
 console.log("Varredura de placeholders:");
 function walk(dir) {

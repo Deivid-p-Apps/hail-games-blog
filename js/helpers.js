@@ -120,7 +120,9 @@
     var body = el("div", "card-body");
     var h3 = el("h3");
     var link = el("a", null, post.title);
-    link.href = "posts/" + encodeURIComponent(post.slug) + ".html";
+    link.href = post.hasStaticPage === false
+      ? "post.html?slug=" + encodeURIComponent(post.slug)
+      : "posts/" + encodeURIComponent(post.slug) + ".html";
     h3.appendChild(link);
     body.appendChild(h3);
     body.appendChild(el("p", "card-summary", post.summary));
