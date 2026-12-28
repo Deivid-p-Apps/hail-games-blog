@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Hail Games — monta dist/ com SOMENTE os arquivos públicos do site.
    Entra em dist/: index.html, configuracoes.html, post.html, favicon.svg,
-   posts/*.html, css/*.css, js/*.js, assets/** (imagens).
+   sitemap.xml, robots.txt, posts/*.html, css/*.css, js/*.js, assets/**.
    NUNCA entra: data/ (auth, posts, rascunhos, stats, backups), admin/,
    scripts/, screenshots/, README, .gitignore, .github, node_modules.
    Uso: node scripts/build-public.mjs   (o painel admin também chama isto a
@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-export const ALLOWED_TOP = ["index.html", "configuracoes.html", "post.html", "favicon.svg", "posts", "css", "js", "assets"];
+export const ALLOWED_TOP = ["index.html", "configuracoes.html", "post.html", "favicon.svg", "sitemap.xml", "robots.txt", "posts", "css", "js", "assets"];
 const FILE_RULES = {
   posts: /^[a-z0-9-]+\.html$/,
   css: /^[a-z0-9-]+\.css$/,
@@ -23,7 +23,7 @@ const FILE_RULES = {
 /* Lista (relativa, com barras "/") dos arquivos públicos que DEVEM existir em dist/. */
 export function listPublicFiles(root = ROOT) {
   const out = [];
-  for (const f of ["index.html", "configuracoes.html", "post.html", "favicon.svg"]) {
+  for (const f of ["index.html", "configuracoes.html", "post.html", "favicon.svg", "sitemap.xml", "robots.txt"]) {
     const full = path.join(root, f);
     if (fs.existsSync(full) && fs.lstatSync(full).isFile()) out.push(f);
   }

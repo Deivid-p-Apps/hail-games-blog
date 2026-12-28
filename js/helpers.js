@@ -8,6 +8,7 @@
     "lemon-native": { label: "Lemon Native", badge: "badge-lime" },
     "bachata": { label: "Bachata S4", badge: "badge-red" },
     "hakux": { label: "hakuX", badge: "badge-cyan" },
+    "3decker-nx": { label: "3decker-NX", badge: "badge-cyan" },
     "navegador": { label: "Pelo navegador", badge: "badge-lime" },
     "nao-informado": { label: "Método não informado", badge: "" },
     "classicos": { label: "Clássicos testados", badge: "badge-cyan" },
@@ -106,12 +107,12 @@
     var card = el("article", "card" + (opts.featured ? " featured-card" : ""));
 
     /* Sem vídeo correspondente, não há foto: só título e texto (nada de capa falsa). */
-    if (post.videoId) {
+    if (post.cover || post.videoId) {
       var media = el("div", "card-media");
       var img = document.createElement("img");
       img.width = 480; img.height = 360;
       img.loading = "lazy"; img.decoding = "async"; img.alt = "";
-      img.src = thumbUrl(post.videoId, "hqdefault");
+      img.src = post.cover || thumbUrl(post.videoId, "hqdefault");
       media.appendChild(img);
       card.appendChild(media);
     }

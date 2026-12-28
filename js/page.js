@@ -1,5 +1,6 @@
 /* Hail Games — páginas estáticas de artigo (posts/*.html):
-   menu mobile, ano no rodapé, compartilhar (URL real da página). */
+   menu mobile, ano no rodapé, compartilhar no topo e no rodapé
+   (URL real da página; hrefs já vêm prontos no HTML). */
 (function () {
   "use strict";
   var H = window.HailHelpers;
@@ -17,16 +18,31 @@
     } else if (kind === "telegram") {
       a.href = "https://t.me/share/url?url=" + encodeURIComponent(pageUrl) + "&text=" + encodeURIComponent(title);
     }
-    if (a.getAttribute("href") && a.getAttribute("href") !== "#") {
-      a.target = "_blank";
-      a.rel = "noopener";
-    }
+    a.target = "_blank";
+    a.rel = "noopener";
   });
 
-  var copyBtn = document.querySelector("[data-copy]");
-  var feedback = document.querySelector("[data-share-feedback]");
-  if (copyBtn) {
+  function feedbackFor(el) {
+    var box = el.closest ? el.closest("[data-share-box]") : null;
+    return (box && box.querySelector("[data-share-feedback]")) ||
+      document.querySelector("[data-share-feedback]");
+  }
+
+  /* Compartilhar nativo: o botão nasce oculto no HTML e só aparece
+     quando o navegador oferece navigator.share. */
+  document.querySelectorAll("[data-share-native]").forEach(function (btn) {
+    if (!navigator.share) return;
+    btn.hidden = false;
+    btn.addEventListener("click", function () {
+      navigator.share({ title: title, text: title, url: pageUrl }).catch(function () {
+        /* usuário cancelou ou o navegador recusou: sem ruído */
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-copy]").forEach(function (copyBtn) {
     copyBtn.addEventListener("click", function () {
+      var feedback = feedbackFor(copyBtn);
       function fail() {
         if (feedback) {
           feedback.textContent = "Não foi possível copiar automaticamente. Copie manualmente: " + pageUrl;
@@ -40,5 +56,5 @@
         fail();
       }
     });
-  }
+  });
 })();

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /configuracoes.html
+
+Sitemap: https://hailgames.pages.dev/sitemap.xml

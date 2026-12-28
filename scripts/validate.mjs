@@ -3,9 +3,10 @@
    Uso: node scripts/validate.mjs
    Verifica, entre outras coisas:
    - data/posts.json (fonte) × js/posts-data.js (gerado) × posts/*.html em sincronia;
-   - slugs únicos, palavras × readingTime (mín. 800 nos 10 artigos de lançamento
-     com seed:true; mín. 300 nos posts criados pelo painel), data >= 2026-12-27,
-     FAQ >= 3 perguntas quando houver FAQ, featured === 3;
+   - slugs únicos, palavras × readingTime (formato enxuto: 200–450 palavras,
+     summary 80–180 caracteres, FAQ ≤ 3, sem estatística de visualizações,
+     meta-análise de título/descrição ou seção "não informado"),
+     data >= 2026-12-27, featured === 3;
    - catálogo (videoId/URLs/views), links internos (arquivo e âncora #id existem),
      canonical, og:image/twitter:image https, exatamente 1 <h1> por HTML, JSON-LD
      parseável, sintaxe de todos os .js/.mjs (node --check);
@@ -74,12 +75,15 @@ for (const p of POSTS) {
   ok(!slugs.has(p.slug), `slug duplicado: ${p.slug}`);
   slugs.add(p.slug);
   ok(p.title && p.title.length >= 3 && p.title.length <= 140, `${p.slug}: título ausente ou fora do limite`);
-  ok(p.summary && p.summary.length >= 10, `${p.slug}: resumo ausente/curto`);
+  ok(p.summary && p.summary.length >= 80 && p.summary.length <= 180, `${p.slug}: summary fora de 80–180 caracteres (${(p.summary || "").length})`);
   if (p.featured) featured++;
   const words = wordCount(p);
   const expected = Math.max(1, Math.ceil(words / 200));
-  const minWords = p.seed ? 800 : 300;
-  ok(words >= minWords, `${p.slug}: ${words} palavras (< ${minWords}${p.seed ? " para artigo de lançamento" : ""})`);
+  ok(words >= 200 && words <= 450, `${p.slug}: ${words} palavras (formato enxuto: 200–450)`);
+  const fullText = `${p.title} ${p.summary} ${collectTexts(p)}`;
+  for (const banned of [/visualizaç/i, /não informado/i, /título e (a )?descrição/i, /estatísticas? do vídeo/i]) {
+    ok(!banned.test(fullText), `${p.slug}: conteúdo proibido no formato enxuto (${banned})`);
+  }
   ok(p.readingTime === expected, `${p.slug}: readingTime ${p.readingTime} ≠ ceil(${words}/200)=${expected}`);
   ok(p.readingTime === readingTimeFor(p), `${p.slug}: readingTime não confere com o conteúdo`);
   ok(isValidISODate(p.date), `${p.slug}: data inválida (${p.date})`);
@@ -91,10 +95,7 @@ for (const p of POSTS) {
     ok(Array.isArray(p.faq), `${p.slug}: faq deve ser lista`);
     const faq = Array.isArray(p.faq) ? p.faq : [];
     ok(faq.every((it) => it && String(it.q || "").trim().length >= 3 && String(it.a || "").trim().length >= 3), `${p.slug}: FAQ com pergunta/resposta vazia`);
-    ok(faq.length === 0 || faq.length >= 3, `${p.slug}: FAQ tem ${faq.length} pergunta(s) (mínimo 3 quando houver FAQ)`);
-    if (p.seed) ok(faq.length >= 3, `${p.slug}: artigo de lançamento sem FAQ (mín. 3 perguntas)`);
-  } else if (p.seed) {
-    ok(false, `${p.slug}: artigo de lançamento sem FAQ (mín. 3 perguntas)`);
+    ok(faq.length <= 3, `${p.slug}: FAQ tem ${faq.length} pergunta(s) (máximo 3 no formato enxuto)`);
   }
   ok(!(p.body || []).some((b) => b && b.t === "faq"), `${p.slug}: bloco faq deve ficar em post.faq, não no corpo`);
   console.log(`  ${p.slug}: ${words} palavras, ${p.readingTime} min, ${p.faq ? p.faq.length : 0} FAQ${p.seed ? " [seed]" : ""}`);
@@ -148,8 +149,14 @@ for (const rel of htmls) {
   const full = path.join(ROOT, rel);
   const text = fs.readFileSync(full, "utf8");
   const isPublic = rel === "index.html" || rel.startsWith("posts/");
+  const isTopPage = isPublic || rel === "configuracoes.html" || rel === "post.html";
+  if (isTopPage) {
+    const canon = /<link rel="canonical" href="([^"]+)"/.exec(text);
+    ok(canon && canon[1].startsWith("https://hailgames.pages.dev/"), `${rel}: canonical não absoluto para hailgames.pages.dev (${canon ? canon[1] : "ausente"})`);
+    const ogUrl = /<meta property="og:url" content="([^"]+)"/.exec(text);
+    ok(ogUrl && ogUrl[1].startsWith("https://hailgames.pages.dev/"), `${rel}: og:url não absoluto para hailgames.pages.dev (${ogUrl ? ogUrl[1] : "ausente"})`);
+  }
   if (isPublic) {
-    ok(/<link rel="canonical"/.test(text), `${rel}: sem canonical`);
     const og = /<meta property="og:image" content="([^"]+)"/.exec(text);
     ok(og && /^https:\/\//.test(og[1]), `${rel}: sem og:image https`);
     ok(/<meta name="twitter:card" content="summary_large_image"/.test(text), `${rel}: twitter:card ≠ summary_large_image`);
@@ -178,6 +185,68 @@ for (const rel of htmls) {
         ok(idsOf(targetRel).has(hash), `${rel}: âncora quebrada → ${ref} (#${hash} não existe em ${targetRel})`);
       }
     }
+  }
+}
+
+/* ---------------------------------------------------------------- compartilhar no topo + sitemap/robots */
+console.log("Compartilhar no topo, sitemap e robots:");
+for (const p of POSTS) {
+  const t = fs.readFileSync(path.join(ROOT, "posts", p.slug + ".html"), "utf8");
+  const topIdx = t.indexOf("data-share-top");
+  ok(topIdx !== -1, `posts/${p.slug}.html: sem compartilhar no topo`);
+  const bodyIdx = t.indexOf('class="article-body"');
+  ok(topIdx !== -1 && bodyIdx !== -1 && topIdx < bodyIdx, `posts/${p.slug}.html: compartilhar do topo não está antes do corpo do artigo`);
+  ok((t.match(/data-share-box/g) || []).length >= 2, `posts/${p.slug}.html: compartilhar deve existir no topo e no rodapé`);
+  ok(/href="https:\/\/wa\.me\/\?text=/.test(t), `posts/${p.slug}.html: WhatsApp sem href real`);
+  ok(/href="https:\/\/t\.me\/share\/url\?url=/.test(t), `posts/${p.slug}.html: Telegram sem href real`);
+  ok(!/data-share="(whatsapp|telegram)" href="#"/.test(t), `posts/${p.slug}.html: compartilhar com href placeholder`);
+  ok(t.includes("data-share-native"), `posts/${p.slug}.html: sem botão de compartilhar nativo`);
+  ok((t.match(/data-copy/g) || []).length >= 2, `posts/${p.slug}.html: copiar link deve existir no topo e no rodapé`);
+  const ldMatch = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(t);
+  let ldUrl = "";
+  try { ldUrl = JSON.parse(ldMatch[1]).mainEntityOfPage || ""; } catch (e) { /* já reportado acima */ }
+  ok(String(ldUrl).startsWith("https://hailgames.pages.dev/"), `posts/${p.slug}.html: JSON-LD mainEntityOfPage não absoluto (${ldUrl})`);
+}
+const sitemapFile = path.join(ROOT, "sitemap.xml");
+const robotsFile = path.join(ROOT, "robots.txt");
+ok(fs.existsSync(sitemapFile), "sitemap.xml ausente na raiz (rode generate-posts com --base)");
+ok(fs.existsSync(robotsFile), "robots.txt ausente na raiz (rode generate-posts com --base)");
+if (fs.existsSync(sitemapFile)) {
+  const sm = fs.readFileSync(sitemapFile, "utf8");
+  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  ok(locs.length === POSTS.length + 1, `sitemap.xml: ${locs.length} URLs (esperado home + ${POSTS.length} posts)`);
+  ok(locs.includes("https://hailgames.pages.dev/"), "sitemap.xml: sem a home absoluta");
+  for (const p of POSTS) ok(locs.includes(`https://hailgames.pages.dev/posts/${p.slug}.html`), `sitemap.xml: sem ${p.slug}`);
+}
+if (fs.existsSync(robotsFile)) {
+  ok(fs.readFileSync(robotsFile, "utf8").includes("Sitemap: https://hailgames.pages.dev/sitemap.xml"), "robots.txt: sem linha Sitemap absoluta");
+}
+const buildSrc = fs.readFileSync(path.join(ROOT, "scripts", "build-public.mjs"), "utf8");
+ok(buildSrc.includes('"sitemap.xml"') && buildSrc.includes('"robots.txt"'), "build-public.mjs não inclui sitemap.xml/robots.txt no dist");
+if (fs.existsSync(path.join(ROOT, "dist"))) {
+  ok(fs.existsSync(path.join(ROOT, "dist", "sitemap.xml")), "dist/ sem sitemap.xml (rode build-public)");
+  ok(fs.existsSync(path.join(ROOT, "dist", "robots.txt")), "dist/ sem robots.txt (rode build-public)");
+}
+
+
+/* ---------------------------------------------------------------- monetização de links (pedido do dono) */
+console.log("Script de monetização nas páginas públicas:");
+{
+  const pages = ["index.html", "configuracoes.html", "post.html",
+    ...POSTS.map((p) => `posts/${p.slug}.html`)];
+  for (const rel of pages) {
+    const t = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    const hits = (t.match(/linkmonetizado\.com\/js\/full-page-script\.js/g) || []).length;
+    ok(hits === 1, `${rel}: script de monetização aparece ${hits}x (esperado 1)`);
+    ok(t.indexOf("full-page-script.js") < t.indexOf("</body>"), `${rel}: script de monetização fora do body`);
+    ok(t.includes('app_domains = ["github.com"]'), `${rel}: app_domains deve monetizar só github.com`);
+  }
+  for (const p of POSTS) {
+    if (!p.cover) continue;
+    ok(fs.existsSync(path.join(ROOT, p.cover)), `${p.slug}: capa própria ausente (${p.cover})`);
+    const t = fs.readFileSync(path.join(ROOT, "posts", p.slug + ".html"), "utf8");
+    ok(t.includes(`<meta property="og:image" content="https://hailgames.pages.dev/${p.cover}">`),
+      `${p.slug}: og:image não aponta para a capa própria absoluta`);
   }
 }
 

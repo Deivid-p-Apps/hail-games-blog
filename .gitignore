@@ -15,3 +15,9 @@ screenshots/refs/
 
 node_modules/
 .DS_Store
+
+# Painel PHP — config/dados privados nunca versionar (hash de token, segredo)
+admin-php/private/config.php
+admin-php/private/*.data.php
+admin-php/private/sessions/
+hail-games-private/

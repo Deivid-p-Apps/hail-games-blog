@@ -3,6 +3,7 @@
    Entradas:  data/posts.json (posts publicados e rascunhos)
    Saídas:    posts/<slug>.html (somente status "published")
               js/posts-data.js  (window.HAIL_POSTS = [...] só com publicados)
+              sitemap.xml + robots.txt (quando há --base absoluto)
               remove posts/<slug>.html de artigos que não estão mais publicados.
    Uso: node scripts/generate-posts.mjs [--base=https://seu-dominio] [--data=caminho/posts.json]
    Sem --base, canonical/og:url saem relativos (resolvem na origem de deploy).
@@ -60,6 +61,8 @@ function downloadBox(post) {
 }
 
 function coverFor(post) {
+  /* Capa própria do site (assets/covers/...) tem prioridade sobre a thumbnail. */
+  if (post.cover) return { src: `../${post.cover}`, w: 1280, h: 720, alt: `Capa do artigo ${post.title}` };
   /* Sem vídeo correspondente não há foto: a página vai só com título e texto. */
   return post.videoId
     ? { src: thumb(post.videoId, "maxresdefault"), w: 1280, h: 720, alt: `Capa do vídeo ${post.title}, no YouTube` }
@@ -72,12 +75,33 @@ const OG_FALLBACK_VIDEO = {
   "android-ports-br-comunidade": "yyfJD56A_Tc"
 };
 function ogImageFor(post) {
+  if (post.cover && BASE) return `${BASE}/${post.cover}`;
   if (post.videoId) return thumb(post.videoId, "maxresdefault");
   const fallbackId = OG_FALLBACK_VIDEO[post.slug];
   return fallbackId ? thumb(fallbackId, "maxresdefault") : thumb("zvUGD0IX828", "maxresdefault");
 }
 function canonicalFor(post) {
   return BASE ? `${BASE}/posts/${post.slug}.html` : `../posts/${post.slug}.html`;
+}
+
+/* Linha de compartilhar (topo e rodapé do artigo, mesmo visual v1).
+   WhatsApp/Telegram com href real no HTML (funciona sem JS; o js/page.js
+   só ajusta para a URL atual da página). O botão nativo nasce oculto e o
+   js/page.js só o mostra quando navigator.share existe. */
+function shareRow(post, canonical, top) {
+  const shareUrl = canonical;
+  const wa = `https://wa.me/?text=${encodeURIComponent(`${post.title} ${shareUrl}`)}`;
+  const tg = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(post.title)}`;
+  return `<div class="share-box${top ? " share-top" : ""}" data-share-box${top ? " data-share-top" : ""}>
+          <div class="share-row">
+            <button class="btn btn-ghost btn-small" type="button" data-share-native hidden>Compartilhar</button>
+            <a class="btn btn-whats btn-small" data-share="whatsapp" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn btn-telegram btn-small" data-share="telegram" href="${esc(tg)}" target="_blank" rel="noopener">Telegram</a>
+            <button class="btn btn-ghost btn-small" type="button" data-copy>Copiar link</button>
+          </div>
+          <p class="share-feedback" data-share-feedback aria-live="polite"></p>
+          <noscript><p class="share-feedback">Ative o JavaScript para copiar o link, ou copie o endereço desta página manualmente.</p></noscript>
+        </div>`;
 }
 
 function renderBlock(b) {
@@ -260,6 +284,7 @@ for (const post of POSTS) {
     headline: post.title,
     description: post.summary,
     datePublished: post.date,
+    ...(post.updatedAt ? { dateModified: String(post.updatedAt).slice(0, 10) } : {}),
     inLanguage: "pt-BR",
     mainEntityOfPage: canonical,
     image: ogImage,
@@ -340,6 +365,7 @@ for (const post of POSTS) {
         ${downloadBtn(post, "btn btn-red")}
         ${post.videoId ? `<a class="btn" href="${watch(post.videoId)}" target="_blank" rel="noopener">Assistir ao teste no YouTube</a>` : ""}
       </div>` : ""}
+      ${shareRow(post, canonical, true)}
       ${cover ? `<figure class="post-figure">
         <img src="${esc(cover.src)}" width="${cover.w}" height="${cover.h}" fetchpriority="high" decoding="async" alt="${esc(cover.alt)}">
       </figure>` : ""}
@@ -364,13 +390,7 @@ for (const post of POSTS) {
         </div>
         <div class="aside-card">
           <h3>Compartilhar</h3>
-          <div class="share-row">
-            <a class="btn btn-whats btn-small" data-share="whatsapp" href="#" rel="noopener">WhatsApp</a>
-            <a class="btn btn-telegram btn-small" data-share="telegram" href="#" rel="noopener">Telegram</a>
-            <button class="btn btn-ghost btn-small" type="button" data-copy>Copiar link</button>
-          </div>
-          <p class="share-feedback" data-share-feedback aria-live="polite"></p>
-          <noscript><p class="share-feedback">Ative o JavaScript para compartilhar, ou copie o endereço desta página manualmente.</p></noscript>
+          ${shareRow(post, canonical, false)}
         </div>
       </aside>
     </div>
@@ -401,6 +421,13 @@ for (const post of POSTS) {
   <script src="../js/search.js" defer></script>
   <script src="../js/nye.js" defer></script>
   <script src="../js/analytics.js" defer></script>
+<script type="text/javascript">
+    var app_url = 'https://linkmonetizado.com/';
+    var app_api_token = 'bf8bcb68b540cf2eeb68ce00f3cf8d2d9af3ca10';
+    var app_advert = 3;
+    var app_domains = ["github.com"];
+</script>
+<script src='//linkmonetizado.com/js/full-page-script.js'></script>
 </body>
 </html>
 `;
@@ -431,5 +458,25 @@ window.HAIL_POSTS = ${JSON.stringify(POSTS, null, 2)};
 const jsTmp = `${jsFile}.tmp-${process.pid}`;
 fs.writeFileSync(jsTmp, jsBody);
 fs.renameSync(jsTmp, jsFile);
+
+/* sitemap.xml + robots.txt (só com base absoluta: URL de sitemap é absoluta). */
+if (BASE) {
+  const lastmod = POSTS.reduce((m, p) => {
+    const d = String(p.updatedAt || p.date || "").slice(0, 10);
+    return d > m ? d : m;
+  }, "");
+  const urls = [
+    { loc: `${BASE}/`, lastmod },
+    ...POSTS.map((p) => ({
+      loc: `${BASE}/posts/${p.slug}.html`,
+      lastmod: String(p.updatedAt || p.date || "").slice(0, 10)
+    }))
+  ];
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u.loc)}</loc><lastmod>${esc(u.lastmod)}</lastmod></url>`).join("\n")}\n</urlset>\n`;
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
+  fs.writeFileSync(path.join(ROOT, "robots.txt"),
+    `User-agent: *\nAllow: /\nDisallow: /configuracoes.html\n\nSitemap: ${BASE}/sitemap.xml\n`);
+  console.log(`sitemap.xml (${urls.length} URLs) + robots.txt gerados para ${BASE}`);
+}
 
 console.log(`OK: ${POSTS.length} artigos publicados gerados, js/posts-data.js atualizado (${jsBody.length} bytes), ${removed} HTML(s) removido(s)${BASE ? ` (base ${BASE})` : " (canonical relativo)"}`);
