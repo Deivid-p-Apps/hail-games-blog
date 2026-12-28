@@ -38,19 +38,24 @@
 
   /* Efeito de ano novo — texto do greeting. A janela é a mesma de js/nye.js
      (SEASON): 26/12–06/01, ou ?nye=1 para a prévia. Este script roda no <head>,
-     ANTES do primeiro paint: marca html[data-nye-state="on"|"off"] para o CSS
-     (css/paper.css) esconder/aceitar o <p data-nye-greet> sem layout shift —
-     o js/nye.js é defer e desoculta depois do paint. Fora do "on" o CSS esconde
-     de vez (usuário desligou o efeito ou está fora da janela), mesmo quando a
-     build sazonal entregou o HTML com o texto já visível. O atributo da raiz é
-     data-nye-state (NÃO data-nye-greet): [data-nye-greet] é o seletor que o
-     js/nye.js usa para escrever o texto — se casasse com o <html>, o
-     textContent do greeting substituiria o documento inteiro. */
-  function nyeGreetOn() {
-    if (/[?&]nye=1(?:&|$)/.test(window.location.search)) return true;
+     ANTES do primeiro paint: marca html[data-nye-state="on"|"preview"|"off"]
+     para o CSS (css/paper.css) esconder/reservar/aceitar o <p data-nye-greet>
+     sem layout shift — o js/nye.js é defer e desoculta depois do paint. Fora
+     do "on"/"preview" o CSS esconde de vez (usuário desligou o efeito ou está
+     fora da janela), mesmo quando a build sazonal entregou o HTML com o texto
+     já visível. "preview" (?nye=1) permite ao CSS reservar a altura do
+     greeting em build não-sazonal (o <p> nasce hidden/vazio e o desocultar
+     pós-paint não causa shift). O atributo da raiz é data-nye-state (NÃO
+     data-nye-greet): [data-nye-greet] é o seletor que o js/nye.js usa para
+     escrever o texto — se casasse com o <html>, o textContent do greeting
+     substituiria o documento inteiro. */
+  function nyeState() {
+    if (get("hail-nye-enabled", "1") === "0") return "off";
+    if (/[?&]nye=1(?:&|$)/.test(window.location.search)) return "preview";
     var now = new Date();
-    return (now.getMonth() === 11 && now.getDate() >= 26) ||
-      (now.getMonth() === 0 && now.getDate() <= 6);
+    if ((now.getMonth() === 11 && now.getDate() >= 26) ||
+      (now.getMonth() === 0 && now.getDate() <= 6)) return "on";
+    return "off";
   }
 
   function apply() {
@@ -64,8 +69,7 @@
     else root.removeAttribute("data-theme");
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#171310" : "#F7F7F5");
-    if (nyeGreetOn() && get("hail-nye-enabled", "1") !== "0") root.setAttribute("data-nye-state", "on");
-    else root.setAttribute("data-nye-state", "off");
+    root.setAttribute("data-nye-state", nyeState());
   }
 
   apply();

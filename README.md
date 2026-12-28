@@ -480,6 +480,19 @@ curl -s -o /dev/null -w "API sem sessão: %{http_code}\n" http://127.0.0.1:8787/
   variante inexistente no srcset (seria 404 na imagem escolhida). A antiga
   lista `HAIL_THUMB_MAXRES` (vídeos com maxres confirmado) foi removida por
   ficar órfã quando o hero/figura passaram ao teto de 640w.
+- **`preconnect` de `i.ytimg.com`** na home e nos artigos (gerado pelo template
+  de `scripts/generate-posts.mjs`): aquece a conexão da imagem LCP antes do
+  parse. Sem `crossorigin` (o `<img>` é requisição no-cors). Páginas sem
+  imagem acima do dobramento (`post.html`, `configuracoes.html`) não têm
+  preconnect — evita o aviso `preconnect-unused` do Lighthouse. Sem `sizes`
+  que minta o layout e sem `maxresdefault` no `<img>`: o LCP medido (lab,
+  4G) ficou na casa de 2,3–2,5s (home) e 1,5–2,4s (artigos), com CLS ~0,02.
+- **Ano novo (`js/prefs.js` + `css/paper.css`):** o `prefs.js` (no `<head>`,
+  antes do primeiro paint) marca `html[data-nye-state]`: `on` dentro da
+  janela 26/12–06/01 (builds sazonais nascem com o greeting visível), `preview`
+  com `?nye=1` fora da janela (o CSS reserva a altura do greeting antes do
+  paint — sem CLS) e `off` quando o efeito está desligado (`hail-nye-enabled=0`
+  vence a janela e o `?nye=1`).
 
 ## Como os videoIds e dados foram extraídos (27/12/2026)
 

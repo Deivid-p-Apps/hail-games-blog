@@ -398,6 +398,10 @@ for (const post of POSTS) {
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- LCP: figura do post vem de i.ytimg.com acima do dobramento (fetchpriority=high);
+       o preconnect aquece a conexão desde o parse do <head>. crossorigin omitido:
+       <img> é requisição sem CORS (pool de conexões separado). -->
+  <link rel="preconnect" href="https://i.ytimg.com">
   <!-- CSS de fontes fora da cadeia de renderização (display=swap já evita texto invisível). -->
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" media="print" onload="this.media='all'">

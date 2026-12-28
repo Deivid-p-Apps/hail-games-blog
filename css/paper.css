@@ -201,15 +201,24 @@ body.paper-page .not-found p{color:var(--muted);font-size:1.05rem;line-height:1.
 .nye-greet.footer-greet{color:var(--red-ink)}
 .nye-greet.footer-greet::before{background:var(--red-ink)}
 /* CLS do greeting: prefs.js (no <head>, antes do primeiro paint) marca
-   html[data-nye-state="on"|"off"]. "off" (fora da janela 26/12–06/01, sem
-   ?nye=1, ou efeito desligado em Configurações) esconde o <p> ANTES do paint —
-   cobre inclusive a build sazonal vista por quem desligou o efeito. "on" não
-   reserva espaço: na janela o HTML estático já nasce com o texto (o gerador e
-   o index.html conhecem a data da build), então o primeiro paint já tem o
-   layout final e o js/nye.js (defer) não causa shift ao desocultar. O
+   html[data-nye-state="on"|"preview"|"off"]. "off" (fora da janela
+   26/12–06/01, sem ?nye=1, ou efeito desligado em Configurações) esconde o
+   <p> ANTES do paint — cobre inclusive a build sazonal vista por quem
+   desligou o efeito. "on" não reserva espaço: na janela o HTML estático já
+   nasce com o texto (o gerador e o index.html conhecem a data da build),
+   então o primeiro paint já tem o layout final e o js/nye.js (defer) não
+   causa shift ao desocultar. "preview" é ?nye=1 (prévia, qualquer data): em
+   build NÃO-sazonal o <p> nasce hidden/vazio e só o js/nye.js (defer) o
+   desoculta pós-paint (~37px de shift, CLS até 0,056) — as regras abaixo
+   devolvem o <p> ao fluxo antes do primeiro paint reservando a MESMA métrica
+   de uma linha (min-height:1lh = o line-height herdado, 1.65em como fallback
+   para navegadores sem a unidade lh), invisível (visibility:hidden, fora da
+   árvore de acessibilidade), sem ano nenhum hardcoded — o greeting real só
+   aparece quando o js/nye.js escreve o texto, e aí nada muda de lugar. O
    atributo da raiz é data-nye-state para não colidir com o seletor
    [data-nye-greet] que o js/nye.js usa para escrever o texto. */
 html[data-nye-state="off"] [data-nye-greet]{display:none!important}
+html[data-nye-state="preview"] [data-nye-greet][hidden]{display:block!important;visibility:hidden;min-height:1.65em;min-height:1lh}
 .nye-toggle{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:41;min-height:44px;padding:0 12px;background:#F7F7F5;color:#171310;border:2px solid #171310;border-radius:0;font:800 12px/1 Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 @media (max-width:680px){.nye-toggle{font-size:11px;padding:0 10px;max-width:104px;white-space:normal;line-height:1.15}}
 .nye-toggle:hover{background:#171310;color:#F7F7F5}
@@ -324,7 +333,15 @@ html[data-theme="escuro"] body.home-page .card-body h3 a:hover{color:#FF8A73}
 html[data-theme="escuro"] body.home-page .card-summary{color:#D9D3C6}
 html[data-theme="escuro"] body.home-page .meta{color:#B7B0A2}
 html[data-theme="escuro"] body.home-page .meta .meta-cats{color:#F7F7F5}
-html[data-theme="escuro"] body.home-page .card .btn{border-color:#F7F7F5;color:#F7F7F5}
+/* T1 (contraste AA): background transparente explícito aqui vence o
+   html[data-theme="escuro"] body.paper-page .btn-red/.btn-yellow{background:#F4F1EA}
+   de css/blog.css (especificidade menor) — sem isso, os botões "Ler artigo"
+   (btn-yellow) e "Assistir no YouTube" (btn-red) dos cards ficam com tinta
+   clara #F7F7F5 sobre papel claro #F4F1EA (1,05:1) no modo noturno. Ghost
+   transparente sobre o cartão escuro (#1E1A16) = 15,6:1; hover com papel
+   claro e tinta escura (regra abaixo) = 11,7:1 efetivo com a opacity .86
+   composta — passa AA (sem compor a opacity seria 15,9:1). */
+html[data-theme="escuro"] body.home-page .card .btn{background:transparent;border-color:#F7F7F5;color:#F7F7F5}
 html[data-theme="escuro"] body.home-page .card .btn:hover{background:#F7F7F5;color:#171310}
 html[data-theme="escuro"] body.home-page .ficha{color:#F7F7F5}
 html[data-theme="escuro"] body.home-page .views{color:#B7B0A2}

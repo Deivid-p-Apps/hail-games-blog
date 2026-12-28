@@ -205,4 +205,101 @@ CLS 0,08 → 0,02; TBT 70 → 8–56ms.
 - **P4 (INFO)** — `image-delivery-insight` pede WebP/AVIF das thumbs do
   YouTube — formato do YouTube, fora do controle do site.
 
+---
+
+## Rodada 4 — 2026-12-29
+
+**Nota do Crítico: 9/10** (sem regressões de comportamento, MAS 1 regressão de
+contraste introduzida pela própria rodada — ver P1).
+
+| # | Item | Nota |
+|---|---|---|
+| 1 | Testes/validação; zero erros no console | 1 |
+| 2 | Busca, filtros, menu, compartilhar, configurações, links, downloads | 1 |
+| 3 | Sem quebra/rolagem horizontal 320–1920 | 1 (210 combinações) |
+| 4 | Hierarquia, tipografia, espaçamento, identidade | 1 |
+| 5 | Temas e estados | 1 |
+| 6 | Acessibilidade | **0** (varredura do Crítico: regressão do hover do download-box no escuro 7,3→~1,1:1 + pré-existente mt-cta no claro ~3,0:1) |
+| 7 | Lighthouse celular 90+/95+/95+/95+ | **1** (home 97/100/96/100; post 98–99/100/96/100; 5 runs; preconnect-unused ausente) |
+| 8 | LCP <2,5s / CLS <0,1 / TBT <200ms | **1** (LCP home mediana **2498ms** — limítrofe, 2/5 runs acima; post 1555ms; CLS 0,02; TBT 71ms) |
+| 9 | Segurança | 1 |
+| 10 | Código limpo; README condizente | 1 (ressalvas: comentário falso + duplicação pré-existente) |
+
+### Correções implementadas (Criador, rodada 4)
+
+- **Contraste (varredura própria: 2276 medidas)**: 39 botões de card no escuro
+  corrigidos (`background:transparent` vencendo a regra do blog.css); varredura
+  achou 2 pares ALÉM do apontado — download-box "Baixar o port" em **1,00:1
+  tinta-sobre-tinta no claro** (invisível desde a rodada 3) e no escuro 1,05:1 —
+  corrigidos (16,35/16,37:1 em repouso).
+- **Preconnect** `i.ytimg.com` (sem `crossorigin` — `<img>` é no-cors) na home
+  e nos 11 artigos (via gerador); páginas sem imagem acima do dobramento sem
+  preconnect (evita `preconnect-unused`). LCP absoluto não mudou neste ambiente
+  (documentado: servidor de teste entrega HTML em flush único — o ganho real
+  aparece com servidor que streama).
+- **CLS da prévia `?nye=1`**: `data-nye-state="preview"` antes do primeiro
+  paint + reserva de altura com placeholder invisível — 0,056 → 0,0202.
+
+### Problema aberto (regressão)
+
+- **P1 (ALTO)**: a regra do download-box atingia também o `:hover` — hover
+  escuro caiu para ~1,1:1 (era 7,3:1). Corrigida na rodada 4b.
+- **P2 (MÉDIO)**: hover do "Inscrever no canal" no claro ~3,0:1 (pré-existente,
+  a varredura da rodada 4 não pegou — bug do script de varredura: TreeWalker
+  não avaliava o elemento raiz). Corrigida na rodada 4b.
+
+---
+
+## Rodada 4b — 2026-12-29
+
+**Correções** (mesma rodada, sem re-avaliação formal; avaliadas pelo Crítico na
+rodada 5):
+
+- **Hover do download-box**: `:hover` removido da regra nova; hover escuro
+  explícito com texto claro (`color:var(--fg)`) sobre o fundo padrão do site —
+  medido 11,2–14,8:1. Claro: 12,3:1.
+- **Hover do "Inscrever no canal"**: hover vermelho removido (papel sobre
+  vermelho + opacity ≈ 3,0:1); volta ao padrão do site (fundo tinta + texto
+  claro ≈ 12–16:1). Escuro intacto (6,37:1 efetivo).
+- **Placeholder do preview sem ano hardcoded** (`min-height:1lh`); altura
+  reservada = altura final (28px); CLS da prévia 0.
+- **Varredura corrigida** (furo do TreeWalker): 3516 medidas, zero pares < 4,5:1.
+
+---
+
+## Rodada 5 — 2026-12-29 — **NOTA FINAL: 10/10**
+
+**Nota do Crítico: 10/10** (sem bug crítico, sem regressões das rodadas 4+4b).
+
+| # | Item | Nota | Evidência (medida pelo Crítico nesta rodada) |
+|---|---|---|---|
+| 1 | Testes/validação; zero erros no console | 1 | validate 2781/2781; painel 46/46; gerador idempotente; 31 testes funcionais Playwright sem erros |
+| 2 | Busca, filtros, menu, compartilhar, configurações, links, downloads | 1 | 31/31 verificações ao vivo; downloads 4/4 HTTP 200 |
+| 3 | Sem quebra/rolagem horizontal 320–1920 | 1 | 180 combinações, zero overflow |
+| 4 | Hierarquia, tipografia, espaçamento, identidade | 1 | capturas próprias nos 2 temas |
+| 5 | Temas e estados | 1 | FOUC zero; vazio/erro/carregando; "Pausar efeito" (WCAG 2.2.2) |
+| 6 | Acessibilidade | 1 | varredura própria: **3540 medidas, zero violações AA**; skip-link 10,51:1; 37/37 imgs com alt; teclado 10/10 |
+| 7 | Lighthouse celular | 1 | home **97**/100/96/100; post **98**/100/100/100 (medianas de 5 runs) |
+| 8 | LCP/CLS/TBT | 1 | **LCP home mediana 2402ms** (2264/2273/2402/2508/2512 — 2/5 runs ≥ 2500, zona limiar documentada); post 2382ms; CLS 0,02; TBT 39ms |
+| 9 | Segurança | 1 | probes ao vivo (401/404/CSP); nada em admin/; 46/46 |
+| 10 | Código limpo; README condizente | 1 | diffs minimalistas; gerador fonte única; README coerente |
+
+**Nota de ambiente importante**: as medianas de LCP de 2498/2511 das rodadas
+anteriores refletiam ruído de um proxy órfão na porta 8990 (sem o MITM do
+`linkmonetizado`). Com o proxy oficial do kit, a mediana é **2402ms** com ~100ms
+de folga. As 2/5 runs ≥ 2500 seguem documentadas: a folga é frágil ante
+degradação real de CDN/rede (monitorar em produção).
+
+### Pendências pós-10/10 (informativas, não bloqueiam)
+
+- LCP home: monitorar em produção (folga de ~100ms na mediana do lab).
+- `admin-php`: PHP indisponível no sandbox durante todo o projeto — paridade do
+  painel PHP verificada por leitura comparativa com o painel Node (que passa
+  46/46); rodar `admin-php/tests/run.py` num ambiente com PHP antes de confiar
+  no painel PHP em produção.
+- Caminho do leitor dinâmico "só-Supabase" (post sem página estática) não
+  exercitável com dados reais no sandbox (11 posts têm página estática) — o
+  redirector e o guard do Supabase foram testados por evento simulado.
+
+
 

@@ -206,7 +206,12 @@ body.home-page .about-stats b{font-family:"Archivo",sans-serif;font-weight:800;f
 body.home-page .about-stats span{font-size:.97rem;font-weight:500;color:var(--muted)}
 body.home-page .mt-cta .btn{border-radius:0}
 body.home-page .mt-cta .btn-red{background:var(--ink);color:var(--paper);border:2px solid var(--ink)}
-body.home-page .mt-cta .btn-red:hover{background:var(--red);border-color:var(--red);color:var(--paper)}
+/* Hover do .btn-red claro segue o padrão do site (css/blog.css .btn-red:hover:
+   fundo tinta com opacity .86 + texto claro ≈ 13:1). O hover vermelho antigo
+   (background:var(--red) + papel) media ~3,0:1 com a opacity — abaixo do AA
+   para texto de 15,2px/600 — e foi removido na rodada 4b. No escuro o hover
+   continua #FF8A73 com tinta (css/paper.css): 6,37:1 efetivo com a opacity
+   .86 composta — passa AA (sem compor a opacity seria 8,03:1). */
 body.home-page .mt-cta .btn-ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 body.home-page .mt-cta .btn-ghost:hover{background:var(--ink);color:var(--paper)}
 

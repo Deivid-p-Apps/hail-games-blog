@@ -75,6 +75,18 @@ body.paper-page .btn svg{width:18px;height:18px;flex:0 0 18px}
 body.paper-page .btn-small{min-height:42px;padding:.4rem 1rem;font-size:.9rem}
 body.paper-page .btn-red,body.paper-page .btn-yellow{background:var(--fg);color:var(--bg-page);border-color:var(--fg)}
 body.paper-page .btn-red:hover,body.paper-page .btn-yellow:hover{background:var(--fg);color:var(--bg-page);opacity:.86}
+/* T1 (contraste AA): o botão de download oficial vive dentro de .article-body,
+   onde a cor de link (abaixo, 0,2,2; e paper.css escuro, 0,3,3) vencia a cor
+   do .btn-red (regra acima, 0,2,1) → tinta sobre tinta: 1:1 no claro e
+   #F7F7F5 sobre #F4F1EA = 1,05:1 no escuro. Explicitar a cor do botão em
+   especificidade maior resolve os DOIS temas no repouso (var(--bg-page) é
+   #F9F8F5 no claro e #171310 no escuro, sempre sobre o fundo tinta/papel do
+   .btn-red): claro 16,35:1, escuro 16,37:1. No hover a cor não é forçada
+   aqui: no claro vence esta regra (fundo tinta, texto claro, ~16:1) e no
+   escuro vence o .btn:hover abaixo (#221D18, texto claro var(--fg), ~10:1)
+   — forçar var(--bg-page) no hover escuro era tinta sobre tinta (1,09:1). */
+body.paper-page .article-body .download-box a.btn-red{color:var(--bg-page);text-decoration:none}
+html[data-theme="escuro"] body.paper-page .article-body .download-box a.btn-red:hover{color:var(--fg)}
 body.paper-page .btn-ghost{background:transparent;color:var(--fg);border-color:var(--hair-strong)}
 body.paper-page .btn-telegram{background:transparent;color:var(--fg);border-color:var(--hair-strong)}
 body.paper-page .btn-telegram:hover{background:var(--soft);color:var(--fg)}
