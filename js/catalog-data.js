@@ -35,20 +35,11 @@ window.HAIL_GAMES = [
   { title: "American McGee's Alice", videoTitle: "🔥 SAIU NOVO PORT DE AMERICAN MCGEE'S ALICE CHEGA AO ANDROID! 🎮📱", videoId: "QvEa-fZ8wvE", views: 593, methodKey: "port-nativo", methodLabel: "Port p/ Android (no título)", chipRef: "Não informado no vídeo", platformOriginal: "PC (2000) — versão Remastered no vídeo", desc: "Título anuncia novo port para Android; descrição cita gameplay da versão Remastered e, nas tags, Moto Edge 30 Fusion e o gamepad Backbone One — chip e ajustes não informados.", tags: ["Alice", "Backbone One", "gamepad", "Moto Edge 30 Fusion"] }
 ];
 
-/* Variantes de thumbnail do YouTube confirmadas por vídeo (verificação HTTP em
-   28/12/2026: cada URL baixada e conferida por dimensão real — placeholder do
-   ytimg é 120x90 e foi tratado como "não existe"). mqdefault (320w), hqdefault
-   (480w) e sddefault (640w) o YouTube gera para todo vídeo público; o
-   maxresdefault (1280w) depende do upload original (>= 720p) e só é usado na
-   imagem de LCP (hero da home e figura do artigo): o gerador de posts
-   (scripts/generate-posts.mjs) lê esta lista para montar esses srcset. As
-   thumbs pequenas dos cards não usam maxres (peso x densidade — ver
-   js/helpers.js). Vídeo fora da lista: srcset sem maxres. */
-window.HAIL_THUMB_MAXRES = [
-  "-14eYQxl-So", "1jZc2wO-F2E", "4W_RHDhOgf4", "4YoR_IQLhSE", "BgTfDzEHl3I",
-  "EhDl6qFNP80", "HHtyBRKFKNc", "HQPyiaoV83Y", "HSYI2cSpQWg", "LGqLyEXz7GA",
-  "Ob7R_OwD8Wc", "QvEa-fZ8wvE", "RwIjH00-r7w", "ShzjoBlp75Y", "TAchhv8kzlE",
-  "fjD81Fq8dPw", "gdgBOFu_0r0", "iJQVeKs03m8", "qrLPo_FGNf8", "r0vjeqvuBIc",
-  "suscujaxEVg", "vILR_grnD8g", "vS445SKmH5E", "wx39XY31VYA", "xDx6tvPkxso",
-  "yvVVneXtMno", "yyfJD56A_Tc", "zvUGD0IX828"
-];
+/* Todas as variantes de thumbnail usadas no site (mqdefault 320w, hqdefault
+   480w, sddefault 640w) são geradas pelo YouTube para todo vídeo público e
+   foram verificadas por HTTP (28/12/2026, dimensão real conferida). O
+   maxresdefault (1280w) NÃO entra em nenhum srcset — o teto de 640w vale para
+   cards, hero e figura de artigo (peso x densidade; ver js/helpers.js) —
+   e só aparece no og:image dos artigos, que a página não baixa. A antiga
+   lista HAIL_THUMB_MAXRES (vídeos com maxres confirmado) foi removida por
+   ficar órfã quando o hero/figura passaram ao teto de 640w. */

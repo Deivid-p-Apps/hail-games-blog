@@ -94,7 +94,11 @@
     <section class="hero" id="inicio">
       <div class="container hero-inner">
         <div class="hero-copy">
-          <p class="nye-greet-line nye-greet" data-nye-greet hidden></p>
+          <!-- Greeting de ano novo (janela 26/12–06/01): dentro da janela a
+               build entrega o <p> já visível com o texto (primeiro paint já é
+               o layout final — zero CLS); fora dela nasça hidden e vazio
+               (js/nye.js + prefs.js assumem; ?nye=1 é prévia). -->
+          <p class="nye-greet-line nye-greet" data-nye-greet>Boas entradas 2027</p>
           <p class="hero-intro">Último teste</p>
           <h1>Sonic Rush roda no Android sem emulador</h1>
         </div>
@@ -117,8 +121,13 @@
 
         <div class="hero-media">
           <a class="media-link" href="https://www.youtube.com/watch?v=zvUGD0IX828" target="_blank" rel="noopener" aria-label="Testado no 888+ — assistir ao vídeo de Sonic Rush no Android no YouTube">
-            <img src="https://i.ytimg.com/vi/zvUGD0IX828/maxresdefault.jpg"
-                 srcset="https://i.ytimg.com/vi/zvUGD0IX828/mqdefault.jpg 320w, https://i.ytimg.com/vi/zvUGD0IX828/hqdefault.jpg 480w, https://i.ytimg.com/vi/zvUGD0IX828/sddefault.jpg 640w, https://i.ytimg.com/vi/zvUGD0IX828/maxresdefault.jpg 1280w"
+            <!-- Slot do hero ≤ ~640px CSS mesmo no desktop (coluna do grid):
+                 srcset para no sddefault (640w) — maxresdefault (1280w, 341KB)
+                 seria escolhido em telas densas e não melhora nada para o slot.
+                 As barras da variante 4:3 são cortadas por aspect-ratio +
+                 object-fit:cover (css/home.css). src = sddefault (fallback). -->
+            <img src="https://i.ytimg.com/vi/zvUGD0IX828/sddefault.jpg"
+                 srcset="https://i.ytimg.com/vi/zvUGD0IX828/mqdefault.jpg 320w, https://i.ytimg.com/vi/zvUGD0IX828/hqdefault.jpg 480w, https://i.ytimg.com/vi/zvUGD0IX828/sddefault.jpg 640w"
                  sizes="(min-width:920px) calc((min(1180px, 100vw - 2.5rem) - 3.2rem) * 5.6 / 12), calc(100vw - 2.5rem)"
                  width="1280" height="720" fetchpriority="high" decoding="async" alt="Sonic Rush rodando no Android em tela cheia, sem emulador">
             <span class="stamp" aria-hidden="true">Testado no 888+</span>
@@ -241,7 +250,7 @@
           </ul>
         </nav>
       </div>
-      <p class="nye-greet-line nye-greet footer-greet" data-nye-greet hidden></p>
+      <p class="nye-greet-line nye-greet footer-greet" data-nye-greet>Boas entradas 2027</p>
       <div class="footer-bottom">
         <span>© <span data-year>2026</span> Hail Games · blog no ar desde 27/12/2026</span>
         <span>Marcas e jogos citados pertencem aos seus respectivos donos. Este site não distribui jogos, ROMs ou APKs.</span>

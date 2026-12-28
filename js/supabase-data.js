@@ -137,7 +137,9 @@
 
   /* Resposta viva OK = verdade: ordena por sortOrder, deduplica e marca
      hasStaticPage (slug/videoId presente nos dados estáticos). Capa
-     estática é reaproveitada quando o Supabase não traz cover_path. */
+     estática é reaproveitada quando o Supabase não traz cover_path — junto
+     com o coverSrcset dela (variantes -320/-480/-640 geradas pelo gerador;
+     sem isso o card vivo perderia o srcset local e misturaria fontes). */
   function applyLive(staticItems, liveItems, key, compare) {
     var staticByKey = new Map();
     (staticItems || []).forEach(function (it) { staticByKey.set(it[key], it); });
@@ -149,6 +151,7 @@
       var st = staticByKey.get(it[key]);
       var merged = Object.assign({}, it, { hasStaticPage: !!st });
       if (!merged.cover && st && st.cover) merged.cover = st.cover;
+      if (st && st.cover && merged.cover === st.cover) merged.coverSrcset = st.coverSrcset;
       out.push(merged);
     });
     return out;

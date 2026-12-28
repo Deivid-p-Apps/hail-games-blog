@@ -153,3 +153,56 @@ Números Lighthouse (mesmo ambiente): A11y **96 → 100**; BP **100**; Perf post
   LCP e desperdiça banda. Correção: pular reconstrução quando o render visível
   é idêntico (ou atualizar in-place).
 
+---
+
+## Rodada 3 — 2026-12-29
+
+**Nota do Crítico: 8/10** (sem regressões; itens 1–5, 7, 9, 10 = 1; itens 6 e 8 = 0).
+
+| # | Item | Nota |
+|---|---|---|
+| 1 | Testes/validação; zero erros no console | 1 (validate 2781/2781; painel 46/46; gerador byte-idêntico) |
+| 2 | Busca, filtros, menu, compartilhar, configurações, links, downloads | 1 (15/15 URLs internos 200; leitor dinâmico de post só-Supabase testado) |
+| 3 | Sem quebra/rolagem horizontal 320–1920 | 1 (210 combinações: 5 viewports × 2 temas × {normal, texto grande, ?nye=1} × 7 páginas) |
+| 4 | Hierarquia, tipografia, espaçamento, identidade | 1 |
+| 5 | Temas e estados | 1 |
+| 6 | Acessibilidade | **0** (P1: `.btn` de card no escuro 1,05:1 em 39/39 botões — pré-existente, não regressão; skip-link corrigido 10,51:1 nos 2 temas) |
+| 7 | Lighthouse celular 90+/95+/95+/95+ | **1** (home 97/100/96/100 e post 98–99/100/96/100, 3 runs; BP 96 = artefato linkmonetizado + restrição unminified) |
+| 8 | LCP <2,5s / CLS <0,1 / TBT <200ms | **0** (LCP home mediana 2545ms — falha por 45ms; post 2369ms ✓; CLS 0,02–0,05 ✓; TBT 8–56ms ✓) |
+| 9 | Segurança | 1 (innerHTML só no overlay estático; admin/admin-php sem mudanças; 46/46) |
+| 10 | Código limpo; README condizente | 1 (HAIL_THUMB_MAXRES removida sem referência viva; README srcset ✓) |
+
+### Correções implementadas (Criador, rodada 3)
+
+- **T1**: skip-link legível em foco nos dois temas (âmbar/tinta 10,51:1).
+- **T2**: greeting de ano novo nasce visível no HTML estático na janela
+  sazonal (gerador conhece a data); `prefs.js` marca `html[data-nye-state]`
+  antes do primeiro paint; CLS medido 0,0476 com shift do greeting = 0.
+- **T3**: hero/figura com srcset teto 640w (sddefault no LCP: 333KB → 125KB);
+  `og:image` continua maxres; lista `HAIL_THUMB_MAXRES` removida por ficar
+  órfã.
+- **T4**: guard de assinatura do render visível em `js/main.js` — o refresh do
+  Supabase não reconstrói mais o DOM quando nada visível mudou (31 → 5
+  requisições ytimg sem scroll; Lighthouse home: 37 → 2 reqs, 1503KB → 218KB);
+  `supabase-data.js` herda `coverSrcset` estático; card atualiza quando o dado
+  muda de verdade (testado com patch).
+- **T5**: README documenta a estratégia de srcset (teto 640w, maxres só no
+  og:image, variantes locais, verificação HTTP das variantes).
+
+Evolução (mesmo ambiente): Perf home 74 → **97**; LCP home 9–11s → **2,53–2,59s**;
+CLS 0,08 → 0,02; TBT 70 → 8–56ms.
+
+### Problemas abertos apontados pelo Crítico (viram rodada 4)
+
+- **P1 (ALTO)** — Contraste AA: `.btn` de card na home, tema escuro, repouso:
+  1,05:1 (39/39 botões) — `background:#F4F1EA` vence `transparent` e
+  `color:#F7F7F5` vence a tinta. Pré-existente (igual no commit 8a53c17).
+- **P2 (MÉDIO)** — LCP home mediana 2545ms (meta <2500): loadDelay ~590–637ms;
+  correção de maior ganho: `<link rel="preconnect" href="https://i.ytimg.com"
+  crossorigin>`.
+- **P3 (BAIXO)** — Prévia `?nye=1` fora da janela com build não-sazonal:
+  desoculta pós-paint → CLS 0,0901 (reservar espaço no modo prévia).
+- **P4 (INFO)** — `image-delivery-insight` pede WebP/AVIF das thumbs do
+  YouTube — formato do YouTube, fora do controle do site.
+
+

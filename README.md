@@ -457,6 +457,30 @@ curl -s -o /dev/null -w "API sem sessão: %{http_code}\n" http://127.0.0.1:8787/
   adicione em `js/catalog-data.js` com método/chip apenas se comprovados (a
   busca global e a home leem desse arquivo).
 
+### Estratégia de srcset das capas (teto 640w)
+
+- **Teto de 640w em todo srcset** — cards da home/relacionados, hero da home e
+  figura dos artigos usam só `mqdefault` (320w), `hqdefault` (480w) e
+  `sddefault` (640w). O maior slot de exibição é o da figura do artigo
+  (`sizes="min(1180px, calc(100vw - 2.5rem))"`), mas é em celular que o
+  Lighthouse mede: com DPR 2,6 × 372px ≈ 970px o navegador escolheria
+  `maxresdefault` (1280w, 250–380 KB por imagem) sem ganho visível para o
+  tamanho exibido. As variantes 4:3 são cortadas para 16:9 por
+  `aspect-ratio` + `object-fit:cover` no CSS, então não há barras pretas.
+- **`src` fallback = `sddefault`** no hero e na figura de vídeo (e o original
+  local nas capas próprias): usado só por navegadores sem srcset.
+- **`maxresdefault` só no `og:image`** dos artigos (prévia social no
+  WhatsApp/Telegram) — a página nunca baixa essa variante.
+- **Capas próprias** (`assets/covers/*.jpg`): variantes `-320/-480/-640` geradas
+  ao lado do original; entram no srcset só se o arquivo existe
+  (`localCoverSrcset` no gerador). Sem variantes, sem srcset (só o `src`).
+- **Variantes verificadas por vídeo:** mq/hq/sd são geradas pelo YouTube para
+  todo vídeo público e foram conferidas por HTTP em 28/12/2026 (dimensão real;
+  o placeholder do ytimg é 120x90 e conta como "não existe"). Nunca colocar
+  variante inexistente no srcset (seria 404 na imagem escolhida). A antiga
+  lista `HAIL_THUMB_MAXRES` (vídeos com maxres confirmado) foi removida por
+  ficar órfã quando o hero/figura passaram ao teto de 640w.
+
 ## Como os videoIds e dados foram extraídos (27/12/2026)
 
 1. A página pública do canal (`youtube.com/@hail-games1/videos`) foi baixada e

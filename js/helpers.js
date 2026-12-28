@@ -51,8 +51,9 @@
      alta o navegador tentaria pegar 1280w (250–380 KB por thumb, e há dezenas
      por página). mq/hq/sd existem para todo vídeo público do YouTube — nunca
      colocar variante inexistente no srcset (seria 404 na imagem escolhida).
-     O maxresdefault fica para as imagens de LCP (hero e figura do artigo),
-     montadas no HTML estático pelo gerador com HAIL_THUMB_MAXRES. */
+     O teto de 640w vale para TODO srcset do site, inclusive hero e figura dos
+     artigos (montados no HTML estático pelo gerador) — maxresdefault segue
+     só no og:image, que a página não baixa. */
   function thumbSrcset(videoId) {
     var list = ["mqdefault", "hqdefault", "sddefault"];
     var parts = [];
@@ -134,8 +135,10 @@
       img.width = 480; img.height = 360;
       img.loading = "lazy"; img.decoding = "async"; img.alt = "";
       img.src = post.cover || thumbUrl(post.videoId, "hqdefault");
-      /* Capa local com variantes geradas (coverSrcset) ou thumb do YouTube. */
-      var srcset = post.coverSrcset || (post.videoId ? thumbSrcset(post.videoId) : "");
+      /* Capa local com variantes geradas (coverSrcset) ou thumb do YouTube.
+         Com capa local e sem coverSrcset, não misturar fontes: o srcset do
+         YouTube sobreporia uma capa própria do site pela thumb do vídeo. */
+      var srcset = post.coverSrcset || (post.cover ? "" : (post.videoId ? thumbSrcset(post.videoId) : ""));
       if (srcset) { img.srcset = srcset; img.sizes = CARD_MEDIA_SIZES; }
       media.appendChild(img);
       card.appendChild(media);

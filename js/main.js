@@ -210,14 +210,64 @@
     rebuildGameHaystacks();
     buildCatalogFilters();
     renderCatalog();
+    lastVisibleSig = visibleSignature();
   }
   renderAll();
 
-  /* Dados vivos do Supabase (js/supabase-data.js): quando chegam, a home
-     re-renderiza com posts/catálogo atualizados; sem eles, fica o estático. */
+  /* ---------- Refresh do Supabase sem anular o lazy loading ---------- */
+  /* A resposta do Supabase pode trocar HAIL_POSTS/HAIL_GAMES sem que NADA do
+     que aparece na tela mude (diferem só metadados invisíveis: updatedAt,
+     sortOrder, publishedAt, id…). Reconstruir os grids recriaria cada <img>:
+     as 26+ thumbs abaixo do dobramento carregariam de uma vez (~450KB) e o
+     lazy loading seria anulado. Por isso cada render guarda a assinatura do
+     que é VISÍVEL e o evento só toca no DOM quando ela muda de verdade. */
+  function postVisibleSig(p) {
+    return [
+      p.title,
+      p.summary,
+      p.date,
+      (p.categories || []).join("|"),
+      p.readingTime,
+      /* Destino do link do card (hasStaticPage só importa quando muda o href). */
+      p.hasStaticPage === false ? "post.html?slug=" + p.slug : "posts/" + p.slug + ".html",
+      p.cover || null,
+      p.coverSrcset || null,
+      p.videoId || null
+    ];
+  }
+  function gameVisibleSig(g) {
+    return [
+      g.title,
+      g.desc,
+      g.videoId,
+      g.methodKey,
+      g.methodLabel,
+      g.chipRef,
+      g.platformOriginal,
+      g.views
+    ];
+  }
+  function visibleSignature() {
+    return JSON.stringify({
+      posts: POSTS.map(postVisibleSig),
+      games: GAMES.map(gameVisibleSig),
+      /* As linhas de filtro são renderizadas a partir das chaves presentes. */
+      postCats: presentKeys(POSTS, "categories"),
+      gameCats: presentKeys(GAMES, "methodKey")
+    });
+  }
+  var lastVisibleSig = visibleSignature();
+
   document.addEventListener("hail:data-updated", function () {
     POSTS = window.HAIL_POSTS || POSTS;
     GAMES = window.HAIL_GAMES || GAMES;
+    /* A busca em texto completo sempre acompanha os dados vivos: reconstruir
+       os haystacks não toca no DOM (zero requisições) e a próxima busca/filtro
+       já usa o conteúdo novo. */
+    rebuildArticleHaystacks();
+    rebuildGameHaystacks();
+    /* Nada visível mudou: zero mutações (nenhum <img> recriado). */
+    if (visibleSignature() === lastVisibleSig) return;
     var focused = document.activeElement;
     var focusBox = focused && focused.closest ? focused.closest(".filter-row") : null;
     var focusValue = focusBox && focused.dataset ? focused.dataset.value : null;

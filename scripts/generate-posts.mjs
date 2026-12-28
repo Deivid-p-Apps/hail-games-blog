@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  ROOT, CATEGORIES, esc, readingTimeFor, SLUG_RE, loadWindowScript
+  ROOT, CATEGORIES, esc, readingTimeFor, SLUG_RE
 } from "./lib/post-utils.mjs";
 
 const DEFAULT_BASE = "https://hailgames.pages.dev";
@@ -37,9 +37,9 @@ const POSTS = ALL
   })
   .map(({ p }) => {
     const out = { ...p, readingTime: readingTimeFor(p) };
-    /* Srcset da capa local (caminhos relativos à raiz) para os cards da home;
-       modo card: sem o 1280w (maxres só nas imagens de LCP). */
-    const cs = localCoverSrcset(p.cover, "", true);
+    /* Srcset da capa local (caminhos relativos à raiz) para os cards da home,
+       já com o teto de 640w (o card nunca pede 1280w). */
+    const cs = localCoverSrcset(p.cover, "");
     if (cs) out.coverSrcset = cs;
     return out;
   });
@@ -49,24 +49,19 @@ const watch = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 /* ---------- srcset de imagens (evita baixar 1280px para um slot pequeno) ----
    mqdefault (320w), hqdefault (480w) e sddefault (640w) existem para todo vídeo
-   público; maxresdefault (1280w) só quando confirmado — a lista HAIL_THUMB_
-   MAXRES vem de verificação HTTP e mora em js/catalog-data.js (fonte única
-   compartilhada com o site). Vídeo fora da lista: srcset sem maxres, porque
-   colocar variante inexistente quebraria a imagem escolhida (404).
-   O maxres só entra nas imagens de LCP (figura do artigo). Thumbs de cards
-   (relacionados, home) param no 640w: com densidade alta o navegador pegaria
-   1280w (250–380 KB) para cada uma das dezenas de thumbs da página. */
-const THUMB_WIDTHS = { mqdefault: 320, hqdefault: 480, sddefault: 640, maxresdefault: 1280 };
-const THUMB_MAXRES = (() => {
-  try {
-    const list = loadWindowScript("js/catalog-data.js").HAIL_THUMB_MAXRES;
-    return new Set(Array.isArray(list) ? list : []);
-  } catch { return new Set(); }
-})();
-function thumbSrcset(id, includeMaxres) {
-  const list = ["mqdefault", "hqdefault", "sddefault"];
-  if (includeMaxres && THUMB_MAXRES.has(id)) list.push("maxresdefault");
-  return list.map((v) => `${thumb(id, v)} ${THUMB_WIDTHS[v]}w`).join(", ");
+   público do YouTube e são o TETO de todo srcset do site (cards, hero e figura
+   do artigo): o slot de exibição nunca passa de ~640px CSS, e em telas densas
+   (DPR 2,6 × 372px ≈ 970px) o navegador escolheria maxresdefault (1280w,
+   250–380 KB) sem ganho visível para o tamanho exibido — as variantes 4:3 são
+   cortadas para 16:9 por aspect-ratio + object-fit:cover no CSS. Nunca colocar
+   variante inexistente no srcset (seria 404 na imagem escolhida). O
+   maxresdefault segue apenas no og:image (prévia social, não é carregada pela
+   página). */
+const THUMB_WIDTHS = { mqdefault: 320, hqdefault: 480, sddefault: 640 };
+function thumbSrcset(id) {
+  return ["mqdefault", "hqdefault", "sddefault"]
+    .map((v) => `${thumb(id, v)} ${THUMB_WIDTHS[v]}w`)
+    .join(", ");
 }
 /* Tamanhos de exibição declarados (css/blog.css): cards 3/2/1 colunas. */
 const CARD_MEDIA_SIZES = "(min-width:921px) calc((min(1180px, 100vw - 2.5rem) - 2.8rem) / 3), (min-width:681px) calc((100vw - 3.7rem) / 2), calc(100vw - 2.5rem)";
@@ -75,16 +70,16 @@ const FIGURE_SIZES = "min(1180px, calc(100vw - 2.5rem))";
 /* Capa própria do site (assets/covers/*.jpg): variantes -320/-480/-640 geradas
    ao lado do original; entram no srcset só se o arquivo existe. O prefixo
    diferencia o contexto ("../" para páginas em posts/, vazio para a home).
-   forCard exclui o original de 1280w (só LCP usa o 1280). */
-function localCoverSrcset(cover, prefix, forCard) {
+   Sem 1280w: o teto de 640w vale para todo srcset — o original só fica no src,
+   como fallback para navegadores sem srcset. */
+function localCoverSrcset(cover, prefix) {
   if (!cover || !cover.endsWith(".jpg")) return "";
   const parts = [];
   for (const w of [320, 480, 640]) {
     const f = path.join(ROOT, cover.replace(/\.jpg$/, `-${w}.jpg`));
     if (fs.existsSync(f)) parts.push(`${prefix}${cover.replace(/\.jpg$/, `-${w}.jpg`)} ${w}w`);
   }
-  if (!forCard) parts.push(`${prefix}${cover} 1280w`);
-  return parts.length > 1 ? parts.join(", ") : "";
+  return parts.length ? parts.join(", ") : "";
 }
 
 /* Botão de download oficial (só quando o artigo tem `download` com link https
@@ -109,12 +104,14 @@ function downloadBox(post) {
         </div>`;
 }
 
-function coverFor(post, forCard) {
-  /* Capa própria do site (assets/covers/...) tem prioridade sobre a thumbnail. */
-  if (post.cover) return { src: `../${post.cover}`, w: 1280, h: 720, alt: `Capa do artigo ${post.title}`, srcset: localCoverSrcset(post.cover, "../", forCard) };
+function coverFor(post) {
+  /* Capa própria do site (assets/covers/...) tem prioridade sobre a thumbnail.
+     src = original (fallback para navegadores sem srcset); o srcset para no
+     640w — mesmo slot LCP da home e dos related cards. */
+  if (post.cover) return { src: `../${post.cover}`, w: 1280, h: 720, alt: `Capa do artigo ${post.title}`, srcset: localCoverSrcset(post.cover, "../") };
   /* Sem vídeo correspondente não há foto: a página vai só com título e texto. */
   return post.videoId
-    ? { src: thumb(post.videoId, "maxresdefault"), w: 1280, h: 720, alt: `Capa do vídeo ${post.title}, no YouTube`, srcset: thumbSrcset(post.videoId, !forCard) }
+    ? { src: thumb(post.videoId, "sddefault"), w: 1280, h: 720, alt: `Capa do vídeo ${post.title}, no YouTube`, srcset: thumbSrcset(post.videoId) }
     : null;
 }
 /* OG dos artigos-guia (sem vídeo próprio): thumbnail real de um vídeo relacionado. */
@@ -224,7 +221,7 @@ function relatedFor(post) {
 }
 
 function relatedCard(p) {
-  const cover = coverFor(p, true);
+  const cover = coverFor(p);
   const srcsetAttr = cover && cover.srcset
     ? ` srcset="${esc(cover.srcset)}" sizes="${esc(CARD_MEDIA_SIZES)}"`
     : "";
@@ -310,7 +307,7 @@ function footer(year) {
           </ul>
         </nav>
       </div>
-      <p class="nye-greet-line nye-greet footer-greet" data-nye-greet hidden></p>
+      <p class="nye-greet-line nye-greet footer-greet" data-nye-greet${NYE_GREET.on ? "" : " hidden"}>${NYE_GREET.text}</p>
       <div class="footer-bottom">
         <span>© <span data-year>${year}</span> Hail Games · blog no ar desde 27/12/2026.</span>
         <span>Marcas e jogos citados pertencem aos seus respectivos donos. Este site não distribui jogos, ROMs ou APKs.</span>
@@ -320,6 +317,19 @@ function footer(year) {
 }
 
 const year = new Date().getFullYear();
+/* Greeting de ano novo (janela 26/12–06/01, a mesma de js/nye.js e js/prefs.js):
+   quando a build cai na janela, o <p data-nye-greet> nasce VISÍVEL com o texto
+   que o nye.js escreveria (mês 0 → ano corrente; caso contrário, ano + 1) — o
+   primeiro paint já tem o layout final, sem CLS. Fora da janela nasce hidden
+   e o js/prefs.js (head) + css/paper.css escondem antes do paint (?nye=1 é
+   prévia: aí o desocultar pós-paint só afeta o modo de prévia). */
+const NYE_GREET = (() => {
+  const now = new Date();
+  const on = (now.getMonth() === 11 && now.getDate() >= 26) ||
+    (now.getMonth() === 0 && now.getDate() <= 6);
+  const greetYear = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+  return { on, text: on ? `Boas entradas ${greetYear}` : "" };
+})();
 const outDir = path.join(ROOT, "posts");
 fs.mkdirSync(outDir, { recursive: true });
 
