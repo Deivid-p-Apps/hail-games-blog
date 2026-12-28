@@ -91,3 +91,65 @@ em capturas `-meio` eram artefato do scroll suave em animação, não bug do sit
   enxuto. (Testes do admin-php não rodam neste sandbox: PHP indisponível.)
 - **BAIXO** — `scroll-behavior:smooth` valer só com
   `prefers-reduced-motion: no-preference`.
+
+---
+
+## Rodada 2 — 2026-12-28
+
+**Nota do Crítico: 7/10** (sem bug crítico, sem regressões; itens 1–5, 9, 10 = 1;
+itens 6, 7, 8 = 0).
+
+| # | Item | Nota |
+|---|---|---|
+| 1 | Testes/validação; zero erros no console | 1 (validate 2781/2781; admin 46/46; gerador idempotente) |
+| 2 | Busca, filtros, menu, compartilhar, configurações, links, downloads | 1 |
+| 3 | Sem quebra/rolagem horizontal 320–1920 | 1 (200 combinações: 5 páginas × 5 viewports × 2 temas × {normal, texto grande, ?nye=1}) |
+| 4 | Hierarquia, tipografia, espaçamento, identidade | 1 |
+| 5 | Temas e estados | 1 |
+| 6 | Acessibilidade | **0** (P1: skip-link em foco no modo noturno 1,63:1; resto passou — varredura automática de contraste, 51 imgs com alt, teclado, movimento reduzido sem canvas) |
+| 7 | Lighthouse celular 90+/95+/95+/95+ | **0** (home 74 / post 84–89; A11y 100 ✓; BP 100 ✓; SEO 100 ✓) |
+| 8 | LCP <2,5s / CLS <0,1 / TBT <200ms | **0** (CLS 0,056–0,082 ✓; TBT 70/10ms ✓; LCP laboratório inflado — estimativa real 1,9–2,4s no pior cenário, não comprovável) |
+| 9 | Segurança | 1 (admin-php alinhado por leitura comparativa; cliente sem innerHTML com dados; 46/46) |
+| 10 | Código limpo; README condizente | 1 (HAIL_THUMB_MAXRES fonte única; 29/29 variantes HTTP 200) |
+
+### Correções implementadas (Criador, rodada 2)
+
+- **P1 (ALTO)**: `.nye-greet` com `var(--red-ink)` nos dois temas — claro 5,26:1,
+  escuro 8,38:1; Lighthouse `color-contrast` → 1 (A11y 96 → **100**).
+- **P2 (ALTO)**: label-in-name corrigido (hero, 28 botões do catálogo, botão Esc
+  da busca); `label-content-name-mismatch` → 1.
+- **P3 (MÉDIO)**: base tipográfica em rem (17px → 1.0625rem) — "Grande" escala o
+  corpo +12,5% (17 → 19,125px); 320px sem overflow com texto grande.
+- **P4 (MÉDIO)**: srcset/sizes com variantes verificadas por HTTP para os 29
+  videoIds (`HAIL_THUMB_MAXRES` em `js/catalog-data.js` como fonte única; `raL-fleVZRc`
+  sem maxres e fora do srcset); cards com teto 640w; hero/figura com maxres;
+  Google Fonts fora da cadeia de renderização (preload + media print + onload +
+  noscript); capa biomutant 411→207KB + variantes locais 320/480/640.
+- **P5 (MÉDIO)**: `admin-php/lib/posts.php` alinhado ao `admin/server.mjs`
+  (resumo 80–180, FAQ ≤3, 200–450 palavras, frases proibidas, seed preserva
+  FAQ/download). PHP indisponível no sandbox — paridade por leitura comparativa.
+- **P6 (BAIXO)**: `scroll-behavior:smooth` só com
+  `@media (prefers-reduced-motion: no-preference)`.
+
+Números Lighthouse (mesmo ambiente): A11y **96 → 100**; BP **100**; Perf post
+85 → 84–89; LCP post 4,3 → 3,5–4,4s; CLS 0,025–0,056; TBT 70 → 10–100ms.
+
+### Problemas abertos apontados pelo Crítico (viram rodada 3)
+
+- **P1 (MÉDIO)** — Skip-link ilegível em foco no tema escuro:
+  `html[data-theme="escuro"] body.paper-page a{color:#F7F7F5}` vence a cor do
+  `.skip-link` (âmbar) → **1,63:1**. Correção: cor explícita no escuro ≥ 4,5:1.
+- **P2 (MÉDIO)** — Saudação do ano novo injeta ~37px após o primeiro paint
+  (CLS 0,0823; componente principal do CLS). Correção: reservar espaço
+  (`min-height`) ou renderizar estático na janela sazonal.
+- **P3 (OTIMIZAÇÃO)** — Hero/LCP mobile escolhe `maxresdefault` 341KB (DPR 2,6 ×
+  372px = 976px > 640w). Correção: aceitar `sddefault` 640w no hero em slots
+  ≤ ~640px CSS (economia ~213KB; LCP real estimado ~1,2–1,7s).
+- **P4 (MENOR)** — README: documentar estratégia de srcset (teto 640w dos cards,
+  maxres só no LCP, lista HAIL_THUMB_MAXRES, variantes locais de capa).
+- **Diagnóstico do orquestrador (a confirmar no código)** — o refresh do
+  Supabase reconstrói os grids da home e anula o lazy loading: sem scroll, 31
+  imagens ytimg carregam (5 com Supabase bloqueado). Em 4G lento isso atrasa o
+  LCP e desperdiça banda. Correção: pular reconstrução quando o render visível
+  é idêntico (ou atualizar in-place).
+

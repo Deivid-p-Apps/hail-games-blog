@@ -12,7 +12,8 @@ body.home-page{
   background:var(--paper);
   color:var(--ink);
   font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:17px;
+  /* Em rem para o "texto grande" (raiz 112,5%) escalar o corpo também. */
+  font-size:1.0625rem;
   line-height:1.6;
 }
 body.home-page ::selection{background:var(--yellow);color:var(--ink)}

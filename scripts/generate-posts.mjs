@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  ROOT, CATEGORIES, esc, readingTimeFor, SLUG_RE
+  ROOT, CATEGORIES, esc, readingTimeFor, SLUG_RE, loadWindowScript
 } from "./lib/post-utils.mjs";
 
 const DEFAULT_BASE = "https://hailgames.pages.dev";
@@ -35,10 +35,57 @@ const POSTS = ALL
     if (ca !== cb) return ca < cb ? 1 : -1;
     return a.i - b.i;
   })
-  .map(({ p }) => ({ ...p, readingTime: readingTimeFor(p) }));
+  .map(({ p }) => {
+    const out = { ...p, readingTime: readingTimeFor(p) };
+    /* Srcset da capa local (caminhos relativos à raiz) para os cards da home;
+       modo card: sem o 1280w (maxres só nas imagens de LCP). */
+    const cs = localCoverSrcset(p.cover, "", true);
+    if (cs) out.coverSrcset = cs;
+    return out;
+  });
 
 const thumb = (id, size = "hqdefault") => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 const watch = (id) => `https://www.youtube.com/watch?v=${id}`;
+
+/* ---------- srcset de imagens (evita baixar 1280px para um slot pequeno) ----
+   mqdefault (320w), hqdefault (480w) e sddefault (640w) existem para todo vídeo
+   público; maxresdefault (1280w) só quando confirmado — a lista HAIL_THUMB_
+   MAXRES vem de verificação HTTP e mora em js/catalog-data.js (fonte única
+   compartilhada com o site). Vídeo fora da lista: srcset sem maxres, porque
+   colocar variante inexistente quebraria a imagem escolhida (404).
+   O maxres só entra nas imagens de LCP (figura do artigo). Thumbs de cards
+   (relacionados, home) param no 640w: com densidade alta o navegador pegaria
+   1280w (250–380 KB) para cada uma das dezenas de thumbs da página. */
+const THUMB_WIDTHS = { mqdefault: 320, hqdefault: 480, sddefault: 640, maxresdefault: 1280 };
+const THUMB_MAXRES = (() => {
+  try {
+    const list = loadWindowScript("js/catalog-data.js").HAIL_THUMB_MAXRES;
+    return new Set(Array.isArray(list) ? list : []);
+  } catch { return new Set(); }
+})();
+function thumbSrcset(id, includeMaxres) {
+  const list = ["mqdefault", "hqdefault", "sddefault"];
+  if (includeMaxres && THUMB_MAXRES.has(id)) list.push("maxresdefault");
+  return list.map((v) => `${thumb(id, v)} ${THUMB_WIDTHS[v]}w`).join(", ");
+}
+/* Tamanhos de exibição declarados (css/blog.css): cards 3/2/1 colunas. */
+const CARD_MEDIA_SIZES = "(min-width:921px) calc((min(1180px, 100vw - 2.5rem) - 2.8rem) / 3), (min-width:681px) calc((100vw - 3.7rem) / 2), calc(100vw - 2.5rem)";
+/* A figura do artigo ocupa o container inteiro (min(1180px, viewport - 40px)). */
+const FIGURE_SIZES = "min(1180px, calc(100vw - 2.5rem))";
+/* Capa própria do site (assets/covers/*.jpg): variantes -320/-480/-640 geradas
+   ao lado do original; entram no srcset só se o arquivo existe. O prefixo
+   diferencia o contexto ("../" para páginas em posts/, vazio para a home).
+   forCard exclui o original de 1280w (só LCP usa o 1280). */
+function localCoverSrcset(cover, prefix, forCard) {
+  if (!cover || !cover.endsWith(".jpg")) return "";
+  const parts = [];
+  for (const w of [320, 480, 640]) {
+    const f = path.join(ROOT, cover.replace(/\.jpg$/, `-${w}.jpg`));
+    if (fs.existsSync(f)) parts.push(`${prefix}${cover.replace(/\.jpg$/, `-${w}.jpg`)} ${w}w`);
+  }
+  if (!forCard) parts.push(`${prefix}${cover} 1280w`);
+  return parts.length > 1 ? parts.join(", ") : "";
+}
 
 /* Botão de download oficial (só quando o artigo tem `download` com link https
    do projeto — ex.: release no GitHub). Nunca usar para ROM/ISO/APK pirata. */
@@ -62,12 +109,12 @@ function downloadBox(post) {
         </div>`;
 }
 
-function coverFor(post) {
+function coverFor(post, forCard) {
   /* Capa própria do site (assets/covers/...) tem prioridade sobre a thumbnail. */
-  if (post.cover) return { src: `../${post.cover}`, w: 1280, h: 720, alt: `Capa do artigo ${post.title}` };
+  if (post.cover) return { src: `../${post.cover}`, w: 1280, h: 720, alt: `Capa do artigo ${post.title}`, srcset: localCoverSrcset(post.cover, "../", forCard) };
   /* Sem vídeo correspondente não há foto: a página vai só com título e texto. */
   return post.videoId
-    ? { src: thumb(post.videoId, "maxresdefault"), w: 1280, h: 720, alt: `Capa do vídeo ${post.title}, no YouTube` }
+    ? { src: thumb(post.videoId, "maxresdefault"), w: 1280, h: 720, alt: `Capa do vídeo ${post.title}, no YouTube`, srcset: thumbSrcset(post.videoId, !forCard) }
     : null;
 }
 /* OG dos artigos-guia (sem vídeo próprio): thumbnail real de um vídeo relacionado. */
@@ -177,9 +224,12 @@ function relatedFor(post) {
 }
 
 function relatedCard(p) {
-  const cover = coverFor(p);
+  const cover = coverFor(p, true);
+  const srcsetAttr = cover && cover.srcset
+    ? ` srcset="${esc(cover.srcset)}" sizes="${esc(CARD_MEDIA_SIZES)}"`
+    : "";
   const media = cover
-    ? `<div class="card-media"><img src="${esc(cover.src)}" width="${cover.w}" height="${cover.h}" loading="lazy" decoding="async" alt=""></div>`
+    ? `<div class="card-media"><img src="${esc(cover.src)}"${srcsetAttr} width="${cover.w}" height="${cover.h}" loading="lazy" decoding="async" alt=""></div>`
     : "";
   return `<article class="card">
     ${media}
@@ -338,7 +388,10 @@ for (const post of POSTS) {
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <!-- CSS de fontes fora da cadeia de renderização (display=swap já evita texto invisível). -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap"></noscript>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/paper.css">
   <link rel="stylesheet" href="../css/blog.css">
@@ -369,7 +422,7 @@ for (const post of POSTS) {
       </div>` : ""}
       ${shareRow(post, canonical, true)}
       ${cover ? `<figure class="post-figure">
-        <img src="${esc(cover.src)}" width="${cover.w}" height="${cover.h}" fetchpriority="high" decoding="async" alt="${esc(cover.alt)}">
+        <img src="${esc(cover.src)}"${cover.srcset ? ` srcset="${esc(cover.srcset)}" sizes="${esc(FIGURE_SIZES)}"` : ""} width="${cover.w}" height="${cover.h}" fetchpriority="high" decoding="async" alt="${esc(cover.alt)}">
       </figure>` : ""}
     </div>
     <div class="container post-layout">

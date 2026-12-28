@@ -13,7 +13,9 @@ body.paper-page{
   --red-ink:#C23217;
   background:var(--bg-page); color:var(--fg);
   font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:17px; line-height:1.65;
+  /* 17px em rem: o "texto grande" (html[data-textsize="grande"], raiz 112,5%)
+     escala o corpo do site junto (Configurações promete +12,5%). */
+  font-size:1.0625rem; line-height:1.65;
 }
 html[data-theme="escuro"] body.paper-page{
   --bg-page:#171310; --fg:#F4F1EA; --fg-soft:#D6CFC2; --fg-muted:#A8A193;

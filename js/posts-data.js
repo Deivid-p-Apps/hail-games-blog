@@ -123,7 +123,8 @@ window.HAIL_POSTS = [
         "a": "O padrão, se o seu Android for 13 ou superior. As variantes Legacy e Mali existem para aparelhos específicos — confira a descrição de cada release oficial antes de baixar."
       }
     ],
-    "readingTime": 2
+    "readingTime": 2,
+    "coverSrcset": "assets/covers/biomutant-android-3decker-nx-320.jpg 320w, assets/covers/biomutant-android-3decker-nx-480.jpg 480w, assets/covers/biomutant-android-3decker-nx-640.jpg 640w"
   },
   {
     "id": "seed-ultimate-spider-man-android",

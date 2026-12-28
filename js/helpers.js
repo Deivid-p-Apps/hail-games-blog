@@ -41,6 +41,27 @@
     return "https://i.ytimg.com/vi/" + videoId + "/" + (size || "hqdefault") + ".jpg";
   }
 
+  /* Larguras reais das variantes públicas do ytimg. */
+  var THUMB_WIDTHS = { mqdefault: 320, hqdefault: 480, sddefault: 640, maxresdefault: 1280 };
+  /* Tamanho de exibição do media dos cards de artigo/relacionados: 3 colunas
+     >=921px, 2 colunas 681–920px, 1 coluna <=680px (css/blog.css). */
+  var CARD_MEDIA_SIZES = "(min-width:921px) calc((min(1180px, 100vw - 2.5rem) - 2.8rem) / 3), (min-width:681px) calc((100vw - 3.7rem) / 2), calc(100vw - 2.5rem)";
+
+  /* srcset das THUMBS de card, só até sddefault (640w): com densidade de tela
+     alta o navegador tentaria pegar 1280w (250–380 KB por thumb, e há dezenas
+     por página). mq/hq/sd existem para todo vídeo público do YouTube — nunca
+     colocar variante inexistente no srcset (seria 404 na imagem escolhida).
+     O maxresdefault fica para as imagens de LCP (hero e figura do artigo),
+     montadas no HTML estático pelo gerador com HAIL_THUMB_MAXRES. */
+  function thumbSrcset(videoId) {
+    var list = ["mqdefault", "hqdefault", "sddefault"];
+    var parts = [];
+    for (var i = 0; i < list.length; i++) {
+      parts.push(thumbUrl(videoId, list[i]) + " " + THUMB_WIDTHS[list[i]] + "w");
+    }
+    return parts.join(", ");
+  }
+
   function categoryBadge(key) {
     var cat = CATEGORIES[key] || { label: key, badge: "" };
     return el("span", "badge " + cat.badge, cat.label);
@@ -113,6 +134,9 @@
       img.width = 480; img.height = 360;
       img.loading = "lazy"; img.decoding = "async"; img.alt = "";
       img.src = post.cover || thumbUrl(post.videoId, "hqdefault");
+      /* Capa local com variantes geradas (coverSrcset) ou thumb do YouTube. */
+      var srcset = post.coverSrcset || (post.videoId ? thumbSrcset(post.videoId) : "");
+      if (srcset) { img.srcset = srcset; img.sizes = CARD_MEDIA_SIZES; }
       media.appendChild(img);
       card.appendChild(media);
     }
@@ -209,6 +233,8 @@
     formatViews: formatViews,
     watchUrl: watchUrl,
     thumbUrl: thumbUrl,
+    thumbSrcset: thumbSrcset,
+    thumbSizes: { cardMedia: CARD_MEDIA_SIZES },
     categoryBadge: categoryBadge,
     normalize: normalize,
     playIcon: playIcon,

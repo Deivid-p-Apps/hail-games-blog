@@ -21,7 +21,10 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <!-- CSS de fontes fora da cadeia de renderização (display=swap já evita texto invisível). -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap"></noscript>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/paper.css">
   <link rel="stylesheet" href="../css/blog.css">
@@ -92,7 +95,7 @@
           <noscript><p class="share-feedback">Ative o JavaScript para copiar o link, ou copie o endereço desta página manualmente.</p></noscript>
         </div>
       <figure class="post-figure">
-        <img src="https://i.ytimg.com/vi/LGqLyEXz7GA/maxresdefault.jpg" width="1280" height="720" fetchpriority="high" decoding="async" alt="Capa do vídeo Ultimate Spider-Man no Android: o clássico de mundo aberto no celular, no YouTube">
+        <img src="https://i.ytimg.com/vi/LGqLyEXz7GA/maxresdefault.jpg" srcset="https://i.ytimg.com/vi/LGqLyEXz7GA/mqdefault.jpg 320w, https://i.ytimg.com/vi/LGqLyEXz7GA/hqdefault.jpg 480w, https://i.ytimg.com/vi/LGqLyEXz7GA/sddefault.jpg 640w, https://i.ytimg.com/vi/LGqLyEXz7GA/maxresdefault.jpg 1280w" sizes="min(1180px, calc(100vw - 2.5rem))" width="1280" height="720" fetchpriority="high" decoding="async" alt="Capa do vídeo Ultimate Spider-Man no Android: o clássico de mundo aberto no celular, no YouTube">
       </figure>
     </div>
     <div class="container post-layout">
@@ -141,21 +144,21 @@
         <h2 id="titulo-relacionados">Artigos relacionados</h2>
       </div>
       <div class="grid grid-3"><article class="card">
-    <div class="card-media"><img src="../assets/covers/biomutant-android-3decker-nx.jpg" width="1280" height="720" loading="lazy" decoding="async" alt=""></div>
+    <div class="card-media"><img src="../assets/covers/biomutant-android-3decker-nx.jpg" srcset="../assets/covers/biomutant-android-3decker-nx-320.jpg 320w, ../assets/covers/biomutant-android-3decker-nx-480.jpg 480w, ../assets/covers/biomutant-android-3decker-nx-640.jpg 640w" sizes="(min-width:921px) calc((min(1180px, 100vw - 2.5rem) - 2.8rem) / 3), (min-width:681px) calc((100vw - 3.7rem) / 2), calc(100vw - 2.5rem)" width="1280" height="720" loading="lazy" decoding="async" alt=""></div>
     <div class="card-body">
       <h3><a href="../posts/biomutant-android-3decker-nx.html">Biomutant no Android pelo 3decker-NX: teste no Snapdragon 888+</a></h3>
       <p class="card-summary">Biomutant rodando no Android pelo 3decker-NX, testado no Snapdragon 888+. Requisitos, perfil em teste e download oficial do app aqui no post!!</p>
       <div class="card-foot"><a class="btn btn-yellow btn-small" href="../posts/biomutant-android-3decker-nx.html" aria-label="Ler artigo: Biomutant no Android pelo 3decker-NX: teste no Snapdragon 888+">Ler artigo</a></div>
     </div>
   </article><article class="card">
-    <div class="card-media"><img src="https://i.ytimg.com/vi/wx39XY31VYA/maxresdefault.jpg" width="1280" height="720" loading="lazy" decoding="async" alt=""></div>
+    <div class="card-media"><img src="https://i.ytimg.com/vi/wx39XY31VYA/maxresdefault.jpg" srcset="https://i.ytimg.com/vi/wx39XY31VYA/mqdefault.jpg 320w, https://i.ytimg.com/vi/wx39XY31VYA/hqdefault.jpg 480w, https://i.ytimg.com/vi/wx39XY31VYA/sddefault.jpg 640w" sizes="(min-width:921px) calc((min(1180px, 100vw - 2.5rem) - 2.8rem) / 3), (min-width:681px) calc((100vw - 3.7rem) / 2), calc(100vw - 2.5rem)" width="1280" height="720" loading="lazy" decoding="async" alt=""></div>
     <div class="card-body">
       <h3><a href="../posts/gta-v-port-android-888-mais.html">GTA V no Android: port rodando no Snapdragon 888+</a></h3>
       <p class="card-summary">GTA V rodando no Android em um Snapdragon 888+: Los Santos em mundo aberto no celular, no teste do Hail Games. Veja o gameplay e o que esperar!</p>
       <div class="card-foot"><a class="btn btn-yellow btn-small" href="../posts/gta-v-port-android-888-mais.html" aria-label="Ler artigo: GTA V no Android: port rodando no Snapdragon 888+">Ler artigo</a></div>
     </div>
   </article><article class="card">
-    <div class="card-media"><img src="https://i.ytimg.com/vi/HQPyiaoV83Y/maxresdefault.jpg" width="1280" height="720" loading="lazy" decoding="async" alt=""></div>
+    <div class="card-media"><img src="https://i.ytimg.com/vi/HQPyiaoV83Y/maxresdefault.jpg" srcset="https://i.ytimg.com/vi/HQPyiaoV83Y/mqdefault.jpg 320w, https://i.ytimg.com/vi/HQPyiaoV83Y/hqdefault.jpg 480w, https://i.ytimg.com/vi/HQPyiaoV83Y/sddefault.jpg 640w" sizes="(min-width:921px) calc((min(1180px, 100vw - 2.5rem) - 2.8rem) / 3), (min-width:681px) calc((100vw - 3.7rem) / 2), calc(100vw - 2.5rem)" width="1280" height="720" loading="lazy" decoding="async" alt=""></div>
     <div class="card-body">
       <h3><a href="../posts/resident-evil-village-machlator-ld.html">Resident Evil Village no Android com Machlator LD (Snapdragon 888+)</a></h3>
       <p class="card-summary">Resident Evil Village rodando no Moto Edge 30 Fusion (Snapdragon 888+) via Machlator LD: terror em primeira pessoa no celular. Veja o teste completo!</p>

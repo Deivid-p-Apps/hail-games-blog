@@ -192,7 +192,7 @@
         '<div class="hs-field">' +
           '<svg class="hs-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
           '<input id="hs-input" class="hs-input" type="search" role="combobox" aria-expanded="true" aria-controls="hs-results" aria-autocomplete="list" aria-activedescendant="" aria-describedby="hs-status" aria-label="Buscar artigos, jogos e páginas" placeholder="Buscar artigos, jogos e páginas…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80">' +
-          '<button type="button" class="hs-esc" data-search-dismiss aria-label="Fechar busca">Esc</button>' +
+          '<button type="button" class="hs-esc" data-search-dismiss aria-label="Fechar busca (Esc)">Esc</button>' +
         '</div>' +
         '<p id="hs-status" class="sr-only" role="status" aria-live="polite"></p>' +
         '<div id="hs-results" class="hs-results" role="listbox" aria-label="Resultados da busca"></div>' +

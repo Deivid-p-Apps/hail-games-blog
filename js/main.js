@@ -120,6 +120,9 @@
     var media = H.el("div", "card-media");
     var img = document.createElement("img");
     img.src = H.thumbUrl(game.videoId, "hqdefault");
+    img.srcset = H.thumbSrcset(game.videoId);
+    /* Coluna do catálogo: 248px >=901px, 128px 421–900px, 96px <=420px (blog.css). */
+    img.sizes = "(min-width:901px) 248px, (min-width:421px) 128px, 96px";
     img.width = 480; img.height = 360;
     img.loading = "lazy"; img.decoding = "async"; img.alt = "";
     media.appendChild(img);
@@ -144,7 +147,8 @@
     watch.rel = "noopener";
     watch.appendChild(H.playIcon());
     watch.appendChild(document.createTextNode("Assistir no YouTube"));
-    watch.setAttribute("aria-label", "Assistir ao vídeo de " + game.title + " no YouTube");
+    /* Accessible name contém o texto visível (WCAG 2.5.3 Label-in-Name). */
+    watch.setAttribute("aria-label", "Assistir no YouTube: " + game.title);
     foot.appendChild(watch);
     body.appendChild(foot);
     card.appendChild(body);

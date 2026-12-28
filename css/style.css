@@ -24,14 +24,17 @@
   --focus:#ffd94a;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+/* Rolagem suave só para quem não pediu movimento reduzido (sistema); a
+   preferência local html[data-reduce-motion="1"] desliga por cima (paper.css). */
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+}
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 body{
   margin:0;background:var(--bg);color:var(--text);
-  font-family:var(--font-body);font-size:16px;line-height:1.65;
+  font-family:var(--font-body);font-size:1rem;line-height:1.65;
   -webkit-font-smoothing:antialiased;
 }
 img,svg{max-width:100%}

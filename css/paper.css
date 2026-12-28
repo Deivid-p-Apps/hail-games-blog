@@ -12,7 +12,8 @@ body.paper-page{
   background:var(--paper);
   color:var(--ink);
   font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:17px;
+  /* Em rem para o "texto grande" (raiz 112,5%) escalar o corpo também. */
+  font-size:1.0625rem;
   line-height:1.6;
 }
 body.paper-page ::selection{background:var(--yellow);color:var(--ink)}
@@ -190,13 +191,15 @@ body.paper-page .not-found h1{font-family:"Anton","Archivo",sans-serif;font-weig
 body.paper-page .not-found p{color:var(--muted);font-size:1.05rem;line-height:1.65;max-width:38rem;margin:0 0 1.5rem}
 
 /* ---------- Ano novo (chuva de papel picado + saudação) ---------- */
+/* Texto do efeito usa --red-ink (blog.css): #C23217 no claro (5,26:1 sobre o
+   papel #F9F8F5 — AA) e #FF8A73 no modo noturno (8,03:1) automaticamente. */
 .nye-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;display:block}
 .nye-greet-line{margin:0 0 .55rem}
-.nye-greet{color:#CC351F;font-weight:800;white-space:nowrap}
-.nye-greet::before{content:"";display:inline-block;width:.55rem;height:.55rem;background:#D93A22;margin-right:.5rem;vertical-align:.05em}
+.nye-greet{color:var(--red-ink);font-weight:800;white-space:nowrap}
+.nye-greet::before{content:"";display:inline-block;width:.55rem;height:.55rem;background:var(--red-ink);margin-right:.5rem;vertical-align:.05em}
 .footer-greet{margin:0 0 1rem}
-.nye-greet.footer-greet{color:#FF8A73}
-.nye-greet.footer-greet::before{background:#FF8A73}
+.nye-greet.footer-greet{color:var(--red-ink)}
+.nye-greet.footer-greet::before{background:var(--red-ink)}
 .nye-toggle{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:41;min-height:44px;padding:0 12px;background:#F7F7F5;color:#171310;border:2px solid #171310;border-radius:0;font:800 12px/1 Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 @media (max-width:680px){.nye-toggle{font-size:11px;padding:0 10px;max-width:104px;white-space:normal;line-height:1.15}}
 .nye-toggle:hover{background:#171310;color:#F7F7F5}
@@ -399,9 +402,8 @@ html[data-theme="escuro"] body.paper-page .related-grid .card-summary{color:#D9D
 html[data-theme="escuro"] body.paper-page .not-found h1{color:#F7F7F5}
 html[data-theme="escuro"] body.paper-page .not-found p{color:#B7B0A2}
 
-/* Efeito de ano novo no escuro */
-html[data-theme="escuro"] body.paper-page .nye-greet{color:#FF8A73}
-html[data-theme="escuro"] body.paper-page .nye-greet::before{background:#FF8A73}
+/* Efeito de ano novo no escuro: --red-ink já vira #FF8A73 aqui (paper.css),
+   então a saudação e o quadrado decorativo só precisam das regras do botão. */
 html[data-theme="escuro"] body.paper-page .nye-toggle{background:#F7F7F5;color:#171310;border-color:#F7F7F5}
 html[data-theme="escuro"] body.paper-page .nye-toggle:hover,
 html[data-theme="escuro"] body.paper-page .nye-toggle[aria-pressed="true"]{background:transparent;color:#F7F7F5;border-color:#F7F7F5}

@@ -265,7 +265,9 @@ function hail_prepare_post(array $input, ?array $existing): array {
 
     $summary = hail_clean_text($input['summary'] ?? '');
     if (hail_len($summary) > 320) $err('summary', 'O resumo pode ter no máximo 320 caracteres.');
-    elseif ($publishing && hail_len($summary) < 10) $err('summary', 'O resumo precisa ter pelo menos 10 caracteres.');
+    elseif ($publishing && (hail_len($summary) < 80 || hail_len($summary) > 180)) {
+        $err('summary', 'Para publicar, o resumo precisa ter entre 80 e 180 caracteres (atual: ' . hail_len($summary) . ').');
+    }
 
     $lead = hail_clean_text($input['lead'] ?? '');
     if (hail_len($lead) > 800) $err('lead', 'A linha de abertura (lead) pode ter no máximo 800 caracteres.');
@@ -331,7 +333,7 @@ function hail_prepare_post(array $input, ?array $existing): array {
         $parsed = hail_parse_faq_text((string)$input['faqText']);
         foreach ($parsed['errors'] as $m) $err('faq', $m);
         $faq = $parsed['items'];
-        if (count($faq) > 10) $err('faq', 'Use no máximo 10 perguntas no FAQ.');
+        if (count($faq) > 3) $err('faq', 'Use no máximo 3 perguntas no FAQ (formato enxuto).');
         foreach ($faq as $it) {
             if (hail_len($it['q']) > 240) { $err('faq', 'Uma pergunta do FAQ passou de 240 caracteres.'); break; }
             if (hail_len($it['a']) > 1200) { $err('faq', 'Uma resposta do FAQ passou de 1.200 caracteres.'); break; }
@@ -339,9 +341,6 @@ function hail_prepare_post(array $input, ?array $existing): array {
                 $err('faq', 'Perguntas e respostas do FAQ precisam ter pelo menos 3 caracteres.');
                 break;
             }
-        }
-        if (count($faq) > 0 && count($faq) < 3) {
-            $err('faq', 'O FAQ precisa ter pelo menos 3 perguntas (ou deixe em branco para não ter FAQ).');
         }
     } else {
         $faq = (array)($existing['faq'] ?? []);
@@ -385,16 +384,28 @@ function hail_prepare_post(array $input, ?array $existing): array {
     }
     $post['readingTime'] = hail_reading_time($post);
     if ($publishing && !$errors) {
+        /* Formato enxuto: mesmas regras do scripts/validate.mjs (e do painel
+           Node, admin/server.mjs) — o site precisa continuar válido depois de
+           publicar pelo painel PHP. */
         $words = hail_word_count($post);
-        $min = $isSeed ? 800 : 300;
-        if ($words < $min) {
-            $err('body', "Para publicar, o texto precisa de pelo menos {$min} palavras (atual: {$words}).");
+        if ($words < 200) {
+            $err('body', "Para publicar, o texto precisa de pelo menos 200 palavras (atual: {$words}).");
+        } elseif ($words > 450) {
+            $err('body', "Para publicar, o texto pode ter no máximo 450 palavras (atual: {$words}).");
+        }
+        $fullText = $title . ' ' . $summary . ' ' . hail_collect_texts($post);
+        foreach (['/visualizaç/iu', '/não informado/iu', '/título e (a )?descrição/iu', '/estatísticas? do vídeo/iu'] as $banned) {
+            if (preg_match($banned, $fullText) === 1) {
+                $err('body', 'O formato enxuto não permite esse conteúdo no artigo (ex.: “não informado” ou estatísticas de vídeo).');
+                break;
+            }
         }
         if (!hail_valid_iso_date((string)$post['date']) || $post['date'] < '2026-12-27') {
             $err('date', 'Data de publicação inválida.');
         }
-        if ($isSeed && count($faq) < 3) {
-            $err('faq', 'Os artigos de lançamento precisam manter pelo menos 3 perguntas no FAQ.');
+        /* Artigos de lançamento: quem tem FAQ/download oficial não pode perdê-los. */
+        if ($isSeed && !empty($existing['faq']) && is_array($existing['faq']) && count($existing['faq']) > 0 && count($faq) === 0) {
+            $err('faq', 'Este artigo de lançamento tem um FAQ e ele não pode ser removido.');
         }
         if ($isSeed && !empty($existing['download']) && $download === null) {
             $err('download', 'Este artigo de lançamento tem um download oficial e ele não pode ser removido.');
