@@ -141,6 +141,18 @@
          YouTube sobreporia uma capa própria do site pela thumb do vídeo. */
       var srcset = post.coverSrcset || (post.cover ? "" : (post.videoId ? thumbSrcset(post.videoId) : ""));
       if (srcset) { img.srcset = srcset; img.sizes = CARD_MEDIA_SIZES; }
+      /* Capa local que não existe (ex.: post publicado no Supabase apontando
+         arquivo ausente no repositório) → cai para a thumb do vídeo; sem
+         vídeo, remove a mídia em vez de exibir capa quebrada. */
+      img.addEventListener("error", function () {
+        if (post.videoId && post.cover) {
+          img.onerror = null;
+          img.srcset = "";
+          img.src = thumbUrl(post.videoId, "hqdefault");
+        } else if (post.cover) {
+          media.remove();
+        }
+      });
       media.appendChild(img);
       card.appendChild(media);
     }
@@ -157,7 +169,7 @@
 
     var meta = el("p", "meta");
     var catLabels = (post.categories || []).map(function (c) { return (CATEGORIES[c] || {}).label || c; });
-    if (catLabels.length) meta.appendChild(el("span", "meta-cats", catLabels.join(" · ")));
+    if (catLabels.length) meta.appendChild(el("span", "meta-cats", catLabels.join(" / ")));
     var time = el("time", null, formatDatePT(post.date));
     time.setAttribute("datetime", post.date);
     meta.appendChild(time);

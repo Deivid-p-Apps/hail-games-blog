@@ -21,7 +21,7 @@
   function nfc(str) { return H.normalize(String(str == null ? "" : str)); }
 
   function catLabels(post) {
-    return (post.categories || []).map(function (c) { return (H.CATEGORIES[c] || {}).label || c; }).join(" · ");
+    return (post.categories || []).map(function (c) { return (H.CATEGORIES[c] || {}).label || c; }).join(" / ");
   }
 
   function buildIndex() {
@@ -32,7 +32,7 @@
       var faqText = (p.faq || []).map(function (it) { return it && typeof it === "object" ? (it.q || "") + " " + (it.a || "") : ""; }).join(" ");
       var tags = (p.tags || []).join(" ");
       var hay = H.articleHaystack(p) + " " + nfc(faqText);
-      var sub = [catLabels(p), H.formatDatePT(p.date), (p.readingTime || 1) + " min de leitura"].filter(Boolean).join(" · ");
+      var sub = [catLabels(p), H.formatDatePT(p.date), (p.readingTime || 1) + " min de leitura"].filter(Boolean).join(" / ");
       entries.push({
         type: "article",
         title: p.title,
@@ -196,7 +196,7 @@
         '</div>' +
         '<p id="hs-status" class="sr-only" role="status" aria-live="polite"></p>' +
         '<div id="hs-results" class="hs-results" role="listbox" aria-label="Resultados da busca"></div>' +
-        '<div class="hs-foot" aria-hidden="true"><span>↑ ↓ navegar · Enter abrir · Esc fechar</span><span class="hs-foot-count" data-hs-count></span></div>' +
+        '<div class="hs-foot" aria-hidden="true"><span>↑ ↓ navegar / Enter abrir / Esc fechar</span><span class="hs-foot-count" data-hs-count></span></div>' +
       '</div>';
     document.body.appendChild(overlay);
     dialog = overlay.querySelector(".hs-dialog");

@@ -69,4 +69,60 @@ share-top/fonte do download sem pontos médios, menu gaveta com componente,
 toggle de pausa compacto no celular, links do rodapé sem em-dash.
 Validação: 2994/2994 OK; build OK.
 
-*(notas do Crítico: ver rodadas abaixo)*
+### Crítico 1 — REPROVADO (notas 5,5–9,0; exigência ≥9 em todos)
+
+Subagente com contexto limpo; testou o site rodando (Playwright: overflow em
+5 larguras × 3 páginas × 2 temas, contraste programático de ~50 alvos,
+teclado, busca, filtros, estados vazios). Comparação às cegas A/B tela a tela.
+
+| # | Critério | Nota |
+|---|---|---|
+| 1 | Hierarquia | 7,0 |
+| 2 | Tipografia | 7,0 |
+| 3 | Identidade própria | 8,0 |
+| 4 | Consistência | 5,5 |
+| 5 | Mobile | 6,5 |
+| 6 | Usabilidade | 8,5 |
+| 7 | Acessibilidade | 5,5 |
+| 8 | Performance | 9,0 |
+| 9 | Acabamento | 6,5 |
+| 10 | Ausência de cara de IA | 7,0 |
+
+Maior falha apontada: **tema escuro quebrado no rodapé** — superfícies
+invertidas deixaram o rodapé com fundo claro e texto branco (1,08:1) e o
+carimbo amarelo com texto claro (1,45:1).
+
+Comparações às cegas (A = antes, B = nova): a direção nova **venceu em todas
+as telas principais** (home e artigo, 1440 e 390 — hierarquia, ação
+primária na cor da marca, identidade) e perdeu nos componentes secundários
+(busca, menu, catálogo, configurações), que regrediram em calma/escala.
+Veredicto agregado do crítico: manter a identidade nova e recuperar a calma
+dos componentes. Duas referências da época (Eurogamer, Android Authority)
+estavam bloqueadas para bots (403/Cloudflare) — substituídas por IGN,
+GamesRadar e Polygon nas rodadas seguintes.
+
+### Correções da rodada 2 do Construtor (commit `174a88f`)
+
+- **Rodapé tinta fixa nos dois temas** (não inverte mais no escuro).
+- **Botão vermelho AA nos dois temas**: novo par `--red-btn/--red-btn-text`
+  (#C23217/branco no claro; #FF6B52/tinta no escuro) aplicado a `.btn-red` e
+  ao botão YouTube do header.
+- **Carimbo** com texto tinta fixa (#101014) sobre amarelo nos dois temas.
+- **Anel de foco** na cor da marca (vermelho AA) em vez de azul default.
+- **Nav unificada** nas 4 páginas (Início/Artigos/Jogos testados/Sobre).
+- **Catálogo**: botões ghost (antes 28 vermelhos iguais), meta sem duplicar
+  "não informado" (`js/main.js`), card h3 menor.
+- **Busca**: fullscreen ≤640px (preferência da comparação às cegas); item
+  ativo com fundo + título vermelho em vez de barra lateral (tell).
+- **Menu móvel** volta à lista simples com filete (preferência às cegas).
+- **Breadcrumb** com ellipsis no celular; **"Pausar efeito"** compacto.
+- **Anti-slop**: eyebrow "Último teste" removido (virou primeiro item da
+  meta, em vermelho); lead-box/callout/pros-contras sem barra colorida em
+  caixa arredondada; separadores só via CSS; "Canal (@hail-games1)";
+  "(lançamento do blog!)" removido do meta.
+- **Detalhes**: tabular-nums em contagens, `::selection` amarelo da marca,
+  alvos ≥44px com `pointer: coarse`, card h3 1.15rem.
+
+Lighthouse (prévia GH Pages, móvel simulado): A11y **96 → 100**; TBT 0ms;
+CLS 0ms. Validação 2878/2878; painel 46/46.
+

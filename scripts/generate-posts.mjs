@@ -307,7 +307,7 @@ function footer(year) {
       </div>
       <p class="nye-greet-line nye-greet footer-greet" data-nye-greet${NYE_GREET.on ? "" : " hidden"}>${NYE_GREET.text}</p>
       <div class="footer-bottom">
-        <span>© <span data-year>${year}</span> Hail Games · blog no ar desde 27/12/2026.</span>
+        <span>© <span data-year>${year}</span> Hail Games (no ar desde 27/12/2026).</span>
         <span>Marcas e jogos citados pertencem aos seus respectivos donos. Este site não distribui jogos, ROMs ou APKs.</span>
       </div>
     </div>

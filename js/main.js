@@ -133,10 +133,12 @@
     body.appendChild(H.el("p", "card-summary", game.desc));
 
     var missing = (game.methodKey || "nao-informado") === "nao-informado";
-    var fichaText = missing
-      ? "Método não informado no vídeo"
-      : (game.methodLabel || "Método não informado no vídeo") + (game.chipRef ? " · " + game.chipRef : "");
-    var ficha = H.el("p", "ficha", fichaText);
+    var ficha = H.el("p", "ficha");
+    var chipMethod = missing
+      ? "Método não informado"
+      : (game.methodLabel || "Método não informado");
+    ficha.appendChild(H.el("span", "badge badge-red", chipMethod));
+    if (!missing && game.chipRef) ficha.appendChild(H.el("span", "badge", game.chipRef));
     body.appendChild(ficha);
 
     var meta = H.el("p", "meta");
