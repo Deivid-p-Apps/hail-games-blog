@@ -68,7 +68,7 @@
     if (dark) root.setAttribute("data-theme", "escuro");
     else root.removeAttribute("data-theme");
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#171310" : "#F7F7F5");
+    if (meta) meta.setAttribute("content", dark ? "#121418" : "#FFFFFF");
     root.setAttribute("data-nye-state", nyeState());
   }
 

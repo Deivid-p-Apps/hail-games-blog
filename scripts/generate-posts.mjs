@@ -95,7 +95,7 @@ function downloadBox(post) {
   const src = d.sourceUrl
     ? `<a class="btn" href="${esc(d.sourceUrl)}" target="_blank" rel="noopener">${esc(d.sourceLabel || "Código-fonte")}</a>`
     : "";
-  const meta = d.version ? `<p class="download-meta">${esc(d.version)}${d.sourceUrl ? " · fonte oficial: repositório do projeto" : ""}</p>` : "";
+  const meta = d.version ? `<p class="download-meta"><span>${esc(d.version)}</span>${d.sourceUrl ? "<span>fonte oficial: repositório do projeto</span>" : ""}</p>` : "";
   return `<div class="download-box">
           <p class="download-title">Download oficial</p>
           <p>${esc(d.note || "")}</p>
@@ -272,7 +272,7 @@ function header() {
       <a href="../index.html#catalogo">Catálogo</a>
       <a href="../index.html#comunidade">Comunidade</a>
       <a href="../index.html#sobre">Sobre</a>
-      <a href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">YouTube — @hail-games1</a>
+      <a href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">YouTube (@hail-games1)</a>
     </nav>
   </header>`;
 }
@@ -301,9 +301,9 @@ function footer(year) {
         <nav aria-label="Comunidades e canal">
           <h3>Comunidade</h3>
           <ul class="footer-links">
-            <li><a href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">YouTube — @hail-games1</a></li>
-            <li><a href="https://t.me/hailGamesCanal" target="_blank" rel="noopener">Telegram — @hailGamesCanal</a></li>
-            <li><a href="https://whatsapp.com/channel/0029Vb91CM20wajtfHygh30q" target="_blank" rel="noopener">WhatsApp — Android Ports BR</a></li>
+            <li><a href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">YouTube (@hail-games1)</a></li>
+            <li><a href="https://t.me/hailGamesCanal" target="_blank" rel="noopener">Telegram (@hailGamesCanal)</a></li>
+            <li><a href="https://whatsapp.com/channel/0029Vb91CM20wajtfHygh30q" target="_blank" rel="noopener">WhatsApp (Android Ports BR)</a></li>
           </ul>
         </nav>
       </div>
@@ -383,7 +383,7 @@ for (const post of POSTS) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(post.summary)}">
   <link rel="canonical" href="${esc(canonical)}">
-  <meta name="theme-color" content="#F7F7F5">
+  <meta name="theme-color" content="#FFFFFF">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Hail Games">
@@ -403,9 +403,9 @@ for (const post of POSTS) {
        <img> é requisição sem CORS (pool de conexões separado). -->
   <link rel="preconnect" href="https://i.ytimg.com">
   <!-- CSS de fontes fora da cadeia de renderização (display=swap já evita texto invisível). -->
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"></noscript>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/paper.css">
   <link rel="stylesheet" href="../css/blog.css">
@@ -419,8 +419,8 @@ for (const post of POSTS) {
   <main id="conteudo-artigo">
     <div class="container post-hero">
       <nav class="breadcrumb" aria-label="Caminho de navegação">
-        <a href="../index.html">Início</a> <span aria-hidden="true">·</span>
-        <a href="../index.html#artigos">Artigos</a> <span aria-hidden="true">·</span>
+        <a href="../index.html">Início</a> <span class="crumb-sep" aria-hidden="true">›</span>
+        <a href="../index.html#artigos">Artigos</a> <span class="crumb-sep" aria-hidden="true">›</span>
         <span aria-current="page">${esc(post.title)}</span>
       </nav>
       <div class="badge-row post-badges">${badges}</div>
@@ -465,7 +465,6 @@ for (const post of POSTS) {
     </div>
     <section class="container related-grid" aria-labelledby="titulo-relacionados">
       <div class="section-head">
-        <span class="kicker">Continue lendo</span>
         <h2 id="titulo-relacionados">Artigos relacionados</h2>
       </div>
       <div class="grid grid-3">${relatedFor(post).map(relatedCard).join("")}</div>
