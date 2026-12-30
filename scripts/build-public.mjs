@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Hail Games — monta dist/ com SOMENTE os arquivos públicos do site.
-   Entra em dist/: index.html, configuracoes.html, post.html, favicon.svg,
+   Entra em dist/: index.html, configuracoes.html, post.html, favicons (svg/png/ico),
    sitemap.xml, robots.txt, posts/*.html, css/*.css, js/*.js, assets/**.
    NUNCA entra: data/ (auth, posts, rascunhos, stats, backups), admin/,
    scripts/, screenshots/, README, .gitignore, .github, node_modules.
@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-export const ALLOWED_TOP = ["index.html", "configuracoes.html", "post.html", "favicon.svg", "sitemap.xml", "robots.txt", "posts", "css", "js", "assets"];
+export const ALLOWED_TOP = ["index.html", "configuracoes.html", "post.html", "favicon.svg", "favicon.ico", "favicon-16.png", "favicon-32.png", "apple-touch-icon.png", "sitemap.xml", "robots.txt", "posts", "css", "js", "assets"];
 const FILE_RULES = {
   posts: /^[a-z0-9-]+\.html$/,
   css: /^[a-z0-9-]+\.css$/,
@@ -23,7 +23,7 @@ const FILE_RULES = {
 /* Lista (relativa, com barras "/") dos arquivos públicos que DEVEM existir em dist/. */
 export function listPublicFiles(root = ROOT) {
   const out = [];
-  for (const f of ["index.html", "configuracoes.html", "post.html", "favicon.svg", "sitemap.xml", "robots.txt"]) {
+  for (const f of ["index.html", "configuracoes.html", "post.html", "favicon.svg", "favicon.ico", "favicon-16.png", "favicon-32.png", "apple-touch-icon.png", "sitemap.xml", "robots.txt"]) {
     const full = path.join(root, f);
     if (fs.existsSync(full) && fs.lstatSync(full).isFile()) out.push(f);
   }
@@ -90,7 +90,7 @@ export function buildPublic({ root = ROOT, outDir = path.join(root, "dist") } = 
     throw new Error(`destino de dist inválido (precisa ficar dentro do projeto): ${out}`);
   }
   const files = listPublicFiles(root);
-  for (const must of ["index.html", "configuracoes.html", "post.html", "favicon.svg", "js/posts-data.js"]) {
+  for (const must of ["index.html", "configuracoes.html", "post.html", "favicon.svg", "favicon.ico", "js/posts-data.js"]) {
     if (!files.includes(must)) throw new Error(`arquivo público obrigatório ausente: ${must}`);
   }
   fs.rmSync(out, { recursive: true, force: true });
