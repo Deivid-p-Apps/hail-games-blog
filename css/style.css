@@ -21,6 +21,9 @@
   --red: #D93A22;            /* marca: botões primários, regras, acentos */
   --red-strong: #B02E1B;     /* hover/press do vermelho */
   --red-ink: #B02E1B;        /* vermelho AA para texto pequeno no claro */
+  --red-btn: #C23217;        /* vermelho AA para fundo de botão (texto branco) */
+  --red-btn-text: #FFFFFF;
+  --focus: #B02E1B;
   --yellow: #F5C518;         /* marcação de trecho, dot */
   --blue: #2456D6;           /* links e informação */
 
@@ -35,6 +38,8 @@
   --dark-red: #FF6B52;
   --dark-red-strong: #FF8467;
   --dark-red-ink: #FF9C84;
+  --dark-red-btn: #FF6B52;
+  --dark-red-btn-text: #16110D;
   --dark-blue: #8FA7FF;
 
   /* — Tipografia — */
@@ -54,15 +59,15 @@
   --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
 
   --max: 1160px;
-  --radius-card: 16px;
-  --radius-btn: 12px;
+  --radius-card: 14px;
+  --radius-btn: 10px;
   --radius-chip: 999px;
-  --radius-big: 22px;
+  --radius-big: 18px;
 
   --pop: 4px 4px 0 var(--ink);           /* sombra dura "cartucho" */
   --pop-sm: 2.5px 2.5px 0 var(--ink);
   --shadow-lift: 0 14px 30px -18px rgba(16, 16, 20, 0.35);
-  --focus: #2456D6;
+  --focus: #B02E1B;
 
   color-scheme: light;
 }
@@ -94,9 +99,22 @@ ul[class], ol[class] { list-style: none; padding: 0; }
 h1, h2, h3, h4 { overflow-wrap: break-word; }
 table { border-collapse: collapse; }
 ::placeholder { color: var(--muted); opacity: 1; }
+::selection { background: var(--yellow); color: var(--ink); }
 
 /* Tamanho de texto grande (Configurações → Aparência) */
 html[data-textsize="grande"] { font-size: 112.5%; }
+
+/* Numerais tabulares em contagens e datas */
+.hero-stats b, .post-meta, .views, .result-count, .meta, .badge, .tag-chip,
+.ficha, .download-meta, .footer-bottom, .hs-option-kind, .hs-group-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Alvos de toque confortáveis em ponteiros grossos */
+@media (pointer: coarse) {
+  .btn-small, .filter-btn, .hs-esc, .hs-chip { min-height: 44px; }
+  .bottom-nav-item { padding: 11px 0 10px; }
+}
 
 /* ============================================================
    Estrutura
@@ -161,7 +179,7 @@ h3 { font-size: var(--fs-h3); line-height: 1.2; }
 .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .btn svg { width: 18px; height: 18px; flex: none; }
 
-.btn-red { background: var(--red); border-color: var(--ink); color: #FFFFFF; }
+.btn-red { background: var(--red-btn); border-color: var(--ink); color: var(--red-btn-text); }
 .btn-red:hover { background: var(--red-strong); }
 .btn-ink { background: var(--ink); color: var(--bg); }
 .btn-ink:hover { background: #000; color: var(--bg); }

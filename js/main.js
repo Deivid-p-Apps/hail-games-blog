@@ -132,7 +132,11 @@
     body.appendChild(H.el("h3", null, game.title));
     body.appendChild(H.el("p", "card-summary", game.desc));
 
-    var ficha = H.el("p", "ficha", (game.methodLabel || "Método não informado no vídeo") + " · " + (game.chipRef || "Não informado no vídeo"));
+    var missing = (game.methodKey || "nao-informado") === "nao-informado";
+    var fichaText = missing
+      ? "Método não informado no vídeo"
+      : (game.methodLabel || "Método não informado no vídeo") + (game.chipRef ? " · " + game.chipRef : "");
+    var ficha = H.el("p", "ficha", fichaText);
     body.appendChild(ficha);
 
     var meta = H.el("p", "meta");
@@ -141,7 +145,7 @@
     body.appendChild(meta);
 
     var foot = H.el("div", "card-foot");
-    var watch = H.el("a", "btn btn-red btn-small");
+    var watch = H.el("a", "btn btn-ghost btn-small");
     watch.href = H.watchUrl(game.videoId);
     watch.target = "_blank";
     watch.rel = "noopener";

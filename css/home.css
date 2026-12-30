@@ -28,16 +28,6 @@ body.home-page { background: var(--bg); }
   }
 }
 
-.hero-intro {
-  display: inline-flex; align-items: center; gap: 9px;
-  font-weight: 700; font-size: 1rem;
-  color: var(--red-ink);
-}
-.hero-intro::before {
-  content: ""; width: 11px; height: 11px; flex: none;
-  background: var(--red);
-  box-shadow: 2px 2px 0 var(--ink);
-}
 .hero h1 { margin-top: var(--sp-2); }
 .hero-lead {
   margin-top: var(--sp-3);
@@ -58,6 +48,7 @@ body.home-page { background: var(--bg); }
   margin-top: var(--sp-4);
   font-size: var(--fs-meta); color: var(--muted);
 }
+.hero-meta span:first-child { color: var(--red-ink); font-weight: 700; }
 .hero-meta span + span::before {
   content: ""; display: inline-block;
   width: 1px; height: 0.9em;

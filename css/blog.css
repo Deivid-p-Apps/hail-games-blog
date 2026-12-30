@@ -58,7 +58,7 @@
   flex: 1;
 }
 .card-body h3 {
-  font-size: 1.22rem; line-height: 1.12;
+  font-size: 1.15rem; line-height: 1.12;
   letter-spacing: 0.008em;
 }
 .card-body h3 a { color: inherit; }
@@ -145,18 +145,16 @@
 .article-body ol li::marker { color: var(--red); font-weight: 700; font-family: var(--font-ui); font-size: 0.9em; }
 
 .lead-box {
-  font-size: 1.16rem; line-height: 1.65;
-  padding: var(--sp-4) var(--sp-4) var(--sp-4) var(--sp-5);
+  font-size: 1.18rem; line-height: 1.6;
+  padding-left: var(--sp-4);
   margin: 0 0 1.4em;
-  background: var(--bg-alt);
-  border-left: 4px solid var(--red);
-  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  border-left: 3px solid var(--red);
 }
 
 blockquote {
   margin: 1.4em 0;
   padding: var(--sp-2) var(--sp-4);
-  border-left: 4px solid var(--yellow);
+  border-left: 3px solid var(--yellow);
   font-size: 1.12rem; font-style: italic;
   color: var(--fg-soft);
 }
@@ -166,11 +164,9 @@ blockquote {
   padding: var(--sp-4);
   background: var(--bg-alt);
   border: 1.5px solid var(--line);
-  border-left: 4px solid var(--blue);
-  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  border-radius: var(--radius-card);
   font-size: 0.98rem;
 }
-.callout-info { border-left-color: var(--blue); }
 
 /* ------------------------------------------------------------
    Download oficial (componente-money)
@@ -263,8 +259,8 @@ tr:last-child td { border-bottom: 0; }
   font-size: 0.94rem;
 }
 .proscons-box > *:first-child { font-weight: 700; margin-bottom: var(--sp-2); }
-.proscons-box.pros { border-top: 4px solid #2E7D46; }
-.proscons-box.cons { border-top: 4px solid var(--red); }
+.proscons-box.pros > *:first-child { color: #2E7D46; }
+.proscons-box.cons > *:first-child { color: var(--red); }
 .proscons-box ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 
 /* ------------------------------------------------------------

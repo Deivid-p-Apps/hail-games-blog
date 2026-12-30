@@ -256,8 +256,7 @@ function header() {
       <nav class="main-nav" aria-label="Navegação principal">
         <a href="../index.html#inicio">Início</a>
         <a href="../index.html#artigos">Artigos</a>
-        <a href="../index.html#catalogo">Catálogo</a>
-        <a href="../index.html#comunidade">Comunidade</a>
+        <a href="../index.html#catalogo">Jogos testados</a>
         <a href="../index.html#sobre">Sobre</a>
         <a class="btn-nav-yt" href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">YouTube</a>
       </nav>
@@ -269,8 +268,7 @@ function header() {
     <nav class="mobile-nav" id="menu-mobile" data-mobile-nav aria-label="Menu móvel">
       <a href="../index.html#inicio">Início</a>
       <a href="../index.html#artigos">Artigos</a>
-      <a href="../index.html#catalogo">Catálogo</a>
-      <a href="../index.html#comunidade">Comunidade</a>
+      <a href="../index.html#catalogo">Jogos testados</a>
       <a href="../index.html#sobre">Sobre</a>
       <a href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">YouTube (@hail-games1)</a>
     </nav>
@@ -426,7 +424,7 @@ for (const post of POSTS) {
       <div class="badge-row post-badges">${badges}</div>
       <h1 class="post-title">${esc(post.title)}</h1>
       <div class="post-meta">
-        <span>Publicado em <time datetime="${esc(post.date)}">${esc(dateFmt)}</time>${post.seed ? " (lançamento do blog)" : ""}</span>
+        <span>Publicado em <time datetime="${esc(post.date)}">${esc(dateFmt)}</time></span>
         <span>Por Hail Games</span>
         <span>${post.readingTime} min de leitura</span>
       </div>
@@ -453,7 +451,7 @@ for (const post of POSTS) {
           <p>${asideText}</p>
           ${downloadBtn(post, "btn btn-red")}
           ${watchBtn}
-          <a class="btn btn-red" href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">Canal — @hail-games1</a>
+          <a class="btn btn-red" href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">Canal (@hail-games1)</a>
           <a class="btn btn-telegram" href="https://t.me/hailGamesCanal" target="_blank" rel="noopener">Telegram</a>
           <a class="btn btn-whats" href="https://whatsapp.com/channel/0029Vb91CM20wajtfHygh30q" target="_blank" rel="noopener">Android Ports BR</a>
         </div>
