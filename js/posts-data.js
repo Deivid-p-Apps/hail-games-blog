@@ -3,6 +3,130 @@
    Contém somente artigos com status "published" (rascunhos não vão ao ar). */
 window.HAIL_POSTS = [
   {
+    "id": "sniper-elite-4-android-machlator",
+    "slug": "sniper-elite-4-android-machlator",
+    "title": "Sniper Elite 4 no Android pelo Machlator: teste no Snapdragon 888+",
+    "summary": "Sniper Elite 4 rodando no Android pelo Machlator, testado no Snapdragon 888+. Requisitos, como instalar e download oficial do app aqui no post!",
+    "date": "2026-12-30",
+    "categories": [
+      "machlator-app"
+    ],
+    "tags": [
+      "Sniper Elite 4",
+      "Machlator",
+      "Mac",
+      "Snapdragon 888+",
+      "download"
+    ],
+    "featured": false,
+    "seed": false,
+    "status": "published",
+    "createdAt": "2026-12-30T13:32:00.000Z",
+    "updatedAt": "2026-12-30T13:32:00.000Z",
+    "publishedAt": "2026-12-30T13:32:00.000Z",
+    "lead": "O Sniper Elite 4 rodando no celular: testei a versão de Mac pelo Machlator no meu Snapdragon 888+ e gravei o gameplay. Requisitos e download oficial abaixo.",
+    "videoId": "fYP1HOIgTTA",
+    "cover": "assets/covers/sniper-elite-4-android-machlator.jpg",
+    "download": {
+      "label": "Baixar o Machlator (releases oficiais)",
+      "url": "https://github.com/K1rAQu/Machlator/releases",
+      "sourceLabel": "Repositório do Machlator",
+      "sourceUrl": "https://github.com/K1rAQu/Machlator",
+      "version": "Release atual 0.6.67 (pré-release) — APK normal, LD e PG",
+      "note": "Download direto das releases oficiais do projeto Machlator no GitHub. O app não inclui o jogo: o Sniper Elite 4 é da sua própria cópia de macOS, obtida por meios oficiais — este site não hospeda jogo nem APK modificado."
+    },
+    "body": [
+      {
+        "t": "h2",
+        "text": "O que é / como roda"
+      },
+      {
+        "t": "p",
+        "text": "O Machlator roda jogos nativos de Mac feitos para Apple Silicon (arm64) direto no Android, sem emulação de CPU, sem Wine e sem máquina virtual: o código do jogo roda na CPU do celular e o Metal é traduzido para Vulkan. O Sniper Elite 4 está na lista oficial de jogos suportados do projeto."
+      },
+      {
+        "t": "p",
+        "text": "No vídeo dá para ver o teste gravado da tela do meu aparelho, um Snapdragon 888+. Atenção: o projeto recomenda Adreno 7xx/8xx, então meu aparelho está abaixo do recomendado — encare como prévia do estado real, com possíveis falhas, e o resultado varia de aparelho para aparelho."
+      },
+      {
+        "t": "h2",
+        "text": "Requisitos"
+      },
+      {
+        "t": "ul",
+        "items": [
+          "Android 12 ou superior, aparelho arm64, sem root.",
+          "Snapdragon com Adreno 7xx/8xx e Vulkan 1.3 é o recomendado/testado; o teste foi num Snapdragon 888+ (Adreno 660).",
+          "RAM: 12/16 GB testados pelo projeto; 8 GB pode rodar jogos mais leves com ajustes de textura e resolução.",
+          "Sua própria cópia do Sniper Elite 4 de macOS (arm64/universal) — o app não traz o jogo.",
+          "Espaço livre para o jogo e o cache de shaders; primeira abertura demora compilando shaders."
+        ]
+      },
+      {
+        "t": "h2",
+        "text": "Como testar"
+      },
+      {
+        "t": "ol",
+        "items": [
+          "Baixe o APK normal na página oficial de releases do Machlator, pelo botão desta página, e instale.",
+          "Abra o Machlator e conceda o acesso a todos os arquivos quando ele pedir.",
+          "Adicione o jogo pela pasta ou .dmg da sua cópia, ou entre na sua conta Steam/Epic/GOG e baixe a versão de Mac.",
+          "Toque no jogo e em Start; teste em sessões curtas, observando temperatura e estabilidade."
+        ]
+      },
+      {
+        "t": "h2",
+        "text": "Links oficiais"
+      },
+      {
+        "t": "links",
+        "items": [
+          {
+            "label": "Download oficial — releases do Machlator (GitHub)",
+            "url": "https://github.com/K1rAQu/Machlator/releases",
+            "desc": "APK normal, LD e PG direto do projeto."
+          },
+          {
+            "label": "Repositório do Machlator",
+            "url": "https://github.com/K1rAQu/Machlator",
+            "desc": "requisitos, jogos suportados e instruções oficiais."
+          },
+          {
+            "label": "Vídeo no YouTube",
+            "url": "https://www.youtube.com/watch?v=fYP1HOIgTTA",
+            "desc": "o teste completo no Snapdragon 888+."
+          },
+          {
+            "label": "Telegram do Hail Games",
+            "url": "https://t.me/hailGamesCanal",
+            "desc": "discussão e pedidos da comunidade."
+          },
+          {
+            "label": "WhatsApp — Android Ports BR",
+            "url": "https://whatsapp.com/channel/0029Vb91CM20wajtfHygh30q",
+            "desc": "novidades de ports e projetos em desenvolvimento."
+          }
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "O Sniper Elite 4 já roda perfeito?",
+        "a": "Ele está na lista oficial de suportados do Machlator, mas o projeto está em desenvolvimento inicial e recomenda Adreno 7xx/8xx. Meu teste foi num Snapdragon 888+ (Adreno 660): o vídeo mostra o estado real nesse aparelho."
+      },
+      {
+        "q": "Preciso do jogo original?",
+        "a": "Sim. O Machlator é só o app; o Sniper Elite 4 é da sua própria cópia de macOS, obtida por meios oficiais. Este site não distribui o jogo."
+      },
+      {
+        "q": "Qual APK eu baixo?",
+        "a": "O normal (Machlator-<versão>.apk). As variantes LD e PG são o mesmo app com outro nome de pacote para celulares que limitam desempenho; confira a descrição de cada release oficial."
+      }
+    ],
+    "readingTime": 3
+  },
+  {
     "id": "biomutant-android-3decker-nx",
     "slug": "biomutant-android-3decker-nx",
     "title": "Biomutant no Android pelo 3decker-NX: teste no Snapdragon 888+",
