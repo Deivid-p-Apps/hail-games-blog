@@ -137,7 +137,7 @@
     var chipMethod = missing
       ? "Método não informado"
       : (game.methodLabel || "Método não informado");
-    ficha.appendChild(H.el("span", "badge badge-red", chipMethod));
+    ficha.appendChild(H.el("span", "badge", chipMethod));
     if (!missing && game.chipRef) ficha.appendChild(H.el("span", "badge", game.chipRef));
     body.appendChild(ficha);
 

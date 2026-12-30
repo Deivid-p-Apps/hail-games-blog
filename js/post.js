@@ -132,7 +132,9 @@
     document.title = post.title + " — Hail Games";
     var main = document.getElementById("conteudo-artigo");
     if (!main) return;
-    main.textContent = "";
+    /* Remove só o placeholder (mantém breadcrumb/scaffold estático da página). */
+    var stale = main.querySelector(".not-found");
+    if (stale) stale.remove();
     var section = el("section", "container");
     section.appendChild(el("h1", null, post.title));
     var meta = el("p", "meta");

@@ -65,7 +65,14 @@
     </nav>
   </header>
 
-  <main id="conteudo-artigo">
+  <main id="conteudo-artigo" tabindex="-1">
+    <div class="container post-hero">
+      <nav class="breadcrumb" aria-label="Caminho de navegação">
+        <a href="index.html">Início</a> <span class="crumb-sep" aria-hidden="true">›</span>
+        <a href="index.html#artigos">Artigos</a> <span class="crumb-sep" aria-hidden="true">›</span>
+        <span aria-current="page">Artigo</span>
+      </nav>
+    </div>
     <section class="container not-found">
       <h1 id="post-heading">Acessar artigo</h1>
       <p id="post-message">Procurando o artigo… Se você não for redirecionado, ative o JavaScript ou volte para a home e abra o título desejado.</p>
@@ -96,10 +103,10 @@
   <script src="js/helpers.js"></script>
   <script src="js/posts-data.js"></script>
   <script src="js/post.js"></script>
-  <script src="js/catalog-data.js" defer></script>
-  <script src="js/supabase-data.js" defer></script>
-  <script src="js/search.js" defer></script>
-  <script src="js/analytics.js" defer></script>
+  <script src="js/catalog-data.js"></script>
+  <script src="js/supabase-data.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/analytics.js"></script>
 <script type="text/javascript">
     var app_url = 'https://linkmonetizado.com/';
     var app_api_token = 'bf8bcb68b540cf2eeb68ce00f3cf8d2d9af3ca10';

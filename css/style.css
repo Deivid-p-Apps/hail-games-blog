@@ -138,6 +138,8 @@ html[data-textsize="grande"] { font-size: 112.5%; }
   padding-inline: clamp(16px, 4vw, 24px);
 }
 
+[hidden] { display: none !important; }
+
 .sr-only {
   position: absolute; width: 1px; height: 1px;
   padding: 0; margin: -1px; overflow: hidden;
@@ -193,6 +195,8 @@ h3 { font-size: var(--fs-h3); line-height: 1.2; }
 
 .btn-red { background: var(--red-btn); border-color: var(--ink); color: var(--red-btn-text); }
 .btn-red:hover { background: var(--red-strong); }
+.btn-yellow { background: var(--yellow); border-color: var(--ink); color: #101014; }
+.btn-yellow:hover { background: #E3B314; }
 .btn-ink { background: var(--ink); color: var(--bg); }
 .btn-ink:hover { background: #000; color: var(--bg); }
 .btn-ghost { background: transparent; box-shadow: none; border-color: var(--line); color: var(--ink); }

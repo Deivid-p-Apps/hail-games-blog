@@ -230,6 +230,8 @@ html.menu-lock, html.hs-locked { overflow: hidden; }
   .bottom-nav { display: flex; }
   body.paper-page { padding-bottom: 64px; }
   .breadcrumb { flex-wrap: nowrap; }
+  .footer-links a { padding: 9px 0; }
+  .menu-toggle { width: 44px; height: 44px; }
   .breadcrumb > span[aria-current="page"] {
     flex: 1; min-width: 0;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -241,10 +243,13 @@ html.menu-lock, html.hs-locked { overflow: hidden; }
    ------------------------------------------------------------ */
 .post-hero { padding-top: var(--sp-6); }
 .breadcrumb {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
   font-size: var(--fs-meta); font-weight: 600;
   color: var(--muted);
   margin-bottom: var(--sp-4);
+}
+.breadcrumb a, .breadcrumb .crumb-sep, .breadcrumb > span[aria-current="page"] {
+  padding-block: 4px;
 }
 .breadcrumb a { color: var(--muted); text-decoration: none; }
 .breadcrumb a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

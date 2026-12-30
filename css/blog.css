@@ -102,7 +102,9 @@
 @media (max-width: 520px) {
   #catalog-grid .card-media { flex-basis: auto; width: 100%; }
 }
-#catalog-grid .card-body { padding: var(--sp-1); gap: 7px; }
+#catalog-grid .card-body { padding: var(--sp-1); gap: 7px; min-width: 0; }
+#catalog-grid .card-summary { min-width: 0; }
+.ficha .badge { white-space: normal; }
 #catalog-grid .card-body h3 { font-size: 1.1rem; }
 .ficha { display: flex; flex-wrap: wrap; gap: 6px; }
 .ficha .badge { padding: 3px 10px; font-size: 0.74rem; }
