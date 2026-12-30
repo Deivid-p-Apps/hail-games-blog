@@ -43,7 +43,7 @@
   --dark-blue: #8FA7FF;
 
   /* — Tipografia — */
-  --font-display: "Anton", "Archivo", sans-serif;
+  --font-display: "Anton", "Anton Fallback", "Archivo", sans-serif;
   --font-ui: "Archivo", system-ui, -apple-system, sans-serif;
   --font-prose: "Newsreader", Georgia, serif;
 
@@ -70,6 +70,18 @@
   --focus: #B02E1B;
 
   color-scheme: light;
+}
+
+/* Fallback métrico do Anton: o Archivo é 12,5% mais largo — sem este ajuste,
+   o swap pós-paint encoleria os títulos e empurraria a página (CLS).
+   Mesmo arquivo woff2 do Archivo: o cache deduplica o download.
+   Medido: "Anton" 3365px vs "Archivo" 3787px na mesma string a 100px. */
+@font-face {
+  font-family: "Anton Fallback";
+  src: url("https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+  size-adjust: 88.9%;
 }
 
 /* ============================================================
