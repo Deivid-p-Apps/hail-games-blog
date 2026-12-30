@@ -24,6 +24,7 @@ html[data-theme="escuro"] body.paper-page {
   --red-btn: var(--dark-red-btn);
   --red-btn-text: var(--dark-red-btn-text);
   --blue: var(--dark-blue);
+  --switch-knob-on: #16110D;
   --focus: var(--dark-red-ink);
   --pop: 4px 4px 0 rgba(0, 0, 0, 0.85);
   --pop-sm: 2.5px 2.5px 0 rgba(0, 0, 0, 0.85);

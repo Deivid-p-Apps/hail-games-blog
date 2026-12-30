@@ -26,6 +26,7 @@
   --focus: #B02E1B;
   --yellow: #F5C518;         /* marcação de trecho, dot */
   --blue: #2456D6;           /* links e informação */
+  --switch-knob-on: #FFFFFF;
 
   /* — Tema escuro (tokens espelhados; regra exigida vive em paper.css) — */
   --dark-bg: #121418;
