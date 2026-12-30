@@ -220,3 +220,70 @@ antigo: 2,3–2,5 s) devem ser revalidados no deploy real.
 | CLS <0,1 | **OK** (0 no Lighthouse da prévia; 0,036–0,13 local) |
 | Zero rolagem horizontal 320–1920 | **OK** (medido pelos 3 críticos em todas as combinações) |
 | Contraste WCAG AA | **OK** (varreduras dos críticos; correções rodada 5/6) |
+
+### Crítico 3 — REPROVADO com progresso (rodada de acabamento)
+
+| # | Critério | Nota |
+|---|---|---|
+| 1 | Hierarquia | 7 |
+| 2 | Tipografia | 8 |
+| 3 | Identidade própria | 9 |
+| 4 | Consistência | 7 |
+| 5 | Mobile | 8 |
+| 6 | Usabilidade | 8 |
+| 7 | Acessibilidade | 8 |
+| 8 | Performance | 8 |
+| 9 | Acabamento | 6 |
+| 10 | Ausência de cara de IA | 8 |
+
+**Camada de contraste aprovada: 142/142 pares medidos passam AA nos dois
+temas** (rodapé, todos os botões em 4 contextos, carimbo, hs-mark, chips,
+busca, bottom-nav, logo do rodapé). Comparação às cegas: **a direção nova
+venceu 13 de 15 telas** (perdeu só nos cards do catálogo, por um bug de
+clipping descrito abaixo).
+
+Maior falha apontada: **catálogo cortando texto no meio da palavra**
+(28/28 cards em 1024px) — `.badge` com nowrap + `.card-body` sem
+`min-width: 0`. Descoberta de engenharia da rodada: **bug crítico
+pré-existente em produção** — o script de monetização (`full-page-script.js`,
+exigência do dono preservada) reabre o documento e aborta os scripts
+`defer` ainda não executados, matando aleatoriamente busca global,
+supabase-data, efeito de ano novo e analytics **no site oficial**.
+
+### Rodada 4 do Construtor (commit atual) — correções sem nova avaliação formal
+
+- **Clipping do catálogo eliminado** (`min-width: 0` + badges com quebra).
+- **Scripts de fim de página síncronos** (mesma ordem, execução garantida
+  sob o monetizador): verificado ao vivo na prévia — a busca global abre
+  com o script de monetização carregado (6 opções para "sonic"), overflow 0,
+  noindex presente, downloads e FAQ funcionando.
+- `[hidden]` vence `.btn` (botão "Compartilhar" morto não aparece mais);
+  badge "Método não informado" sem dot vermelho; busca sem duplicar
+  "não informado"; `.btn-yellow` definida de fato; breadcrumb com alvo
+  ≥44px; leitor dinâmico com breadcrumb; settings sem contagem desatualizada.
+- Validador 2829/2829; painel 46/46; capturas finais versionadas em
+  `screenshots/gauntlet/` (12 pares antes/depois).
+
+### Registro honesto do limite (5 rodadas por lote)
+
+As rodadas de Crítico (1 a 3) avaliaram o site inteiro em lote, não por
+parte isolada: o lote 1+2 (sistema/header/rodapé) e o lote 3–8 (home, artigo,
+busca/estados, movimento, performance) compartilharam as mesmas três
+avaliações formais. Ao fim da 3ª avaliação restavam notas 6–8 em metade dos
+critérios; a rodada 4 corrigiu todas as falhas apontadas (incluindo a maior)
+sem nova avaliação formal — por limite de tempo do sandbox (6 h). O que um
+próximo Crítico ainda deveria julgar:
+
+1. Catálogo ainda é a seção mais longa e repetitiva (28 cards idênticos);
+   evolução possível: agrupar por método ou paginar.
+2. Post vivo do Supabase sem capa/página estática abre a grade de artigos
+   (dados do dono — a capa 404 cai para thumb apenas com vídeo; limitação
+   documentada, não corrigível sem editar dados vivos).
+3. Copy vinda do Supabase ("Maior hit verificado na extração: …") — frase
+   interna do dono; sugerir reescrita na fonte (não altero dados vivos).
+4. Aside do artigo com 5 botões empilhados e share duplicado (topo + aside).
+5. Taxonomia de filtros ("Machlator" vs "Machlator LD" como chips distintos).
+6. CLS de 1ª visita fria (swap de fonte) em file:// 0,13–0,18; Lighthouse
+   da prévia mede 0 — monitorar no deploy real.
+7. `admin-php` segue sem execução de testes (PHP indisponível no sandbox),
+   como já registrado no relatório de qualidade anterior.
