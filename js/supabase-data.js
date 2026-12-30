@@ -36,7 +36,7 @@
   }
   function coverUrl(v) {
     if (typeof v !== "string" || !v) return null;
-    if (/^assets\/[A-Za-z0-9._/-]+\.(?:svg|png|jpe?g|webp)$/.test(v) && v.indexOf("..") === -1) return v;
+    if (/^assets\/[A-Za-z0-9._/-]+\.(?:svg|png|jpe?g|webp)$/.test(v) && v.indexOf("..") === -1) return "/" + v;
     var u = httpsUrl(v);
     if (!u) return null;
     try { var parsed = new URL(u); return parsed.username || parsed.password ? null : u; }
@@ -48,7 +48,7 @@
     v.forEach(function (it) {
       if (typeof it === "string") out.push(it);
       else if (it && typeof it === "object") {
-        out.push({ q: str(it.q), a: str(it.a), label: str(it.label), desc: str(it.desc), url: httpsUrl(it.url) || (/^[\w./-]+\.html(#[\w-]*)?$/.test(str(it.url)) && str(it.url).indexOf('//') !== 0 && str(it.url).indexOf('..') === -1 || /^\.\.\/[\w./-]+\.html(#[\w-]*)?$/.test(str(it.url)) && str(it.url).indexOf('..', 3) === -1 ? str(it.url) : null) });
+        out.push({ q: str(it.q), a: str(it.a), label: str(it.label), desc: str(it.desc), url: httpsUrl(it.url) || (/^[\w./-]+\.html(#[\w-]*)?$/.test(str(it.url)) && str(it.url).indexOf('//') !== 0 && str(it.url).indexOf('..') === -1 || /^\.\.\/[\w./-]+\.html(#[\w-]*)?$/.test(str(it.url)) && str(it.url).indexOf('..', 3) === -1 ? "/" + str(it.url).replace(/^(\.\.\/)+/, "").replace(/^\//, "") : null) });
       }
     });
     return out;

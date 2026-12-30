@@ -113,7 +113,7 @@
       var img = document.createElement("img");
       img.width = 480; img.height = 360;
       img.loading = "lazy"; img.decoding = "async"; img.alt = "";
-      img.src = post.cover || thumbUrl(post.videoId, "hqdefault");
+      img.src = (post.cover ? "/" + post.cover.replace(/^\//, "") : null) || thumbUrl(post.videoId, "hqdefault");
       media.appendChild(img);
       card.appendChild(media);
     }
@@ -122,8 +122,8 @@
     var h3 = el("h3");
     var link = el("a", null, post.title);
     link.href = post.hasStaticPage === false
-      ? "post.html?slug=" + encodeURIComponent(post.slug)
-      : "posts/" + encodeURIComponent(post.slug) + ".html";
+      ? "/post.html?slug=" + encodeURIComponent(post.slug)
+      : "/posts/" + encodeURIComponent(post.slug) + ".html";
     h3.appendChild(link);
     body.appendChild(h3);
     body.appendChild(el("p", "card-summary", post.summary));

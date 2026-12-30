@@ -158,10 +158,10 @@ function hail_related_card(array $p): string {
             . '" width="1280" height="720" loading="lazy" decoding="async" alt=""></div>'
         : '';
     return '<article class="card">' . $media . '<div class="card-body">'
-        . '<h3><a href="../posts/' . rawurlencode($p['slug']) . '.html">'
+        . '<h3><a href="/posts/' . rawurlencode($p['slug']) . '.html">'
         . hail_esc($p['title']) . '</a></h3>'
         . '<p class="card-summary">' . hail_esc($p['summary']) . '</p>'
-        . '<div class="card-foot"><a class="btn btn-yellow btn-small" href="../posts/'
+        . '<div class="card-foot"><a class="btn btn-yellow btn-small" href="/posts/'
         . rawurlencode($p['slug']) . '.html" aria-label="Ler artigo: ' . hail_esc($p['title'])
         . '">Ler artigo</a></div></div></article>';
 }
@@ -176,16 +176,16 @@ function hail_site_header(): string {
     return <<<'HTML'
 <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="../index.html" aria-label="Hail Games — página inicial">
+      <a class="logo" href="/index.html" aria-label="Hail Games — página inicial">
         <span class="logo-mark" aria-hidden="true">H</span>
         <span class="logo-text">Hail Games<small>testes no Android</small></span>
       </a>
       <nav class="main-nav" aria-label="Navegação principal">
-        <a href="../index.html#inicio">Início</a>
-        <a href="../index.html#artigos">Artigos</a>
-        <a href="../index.html#catalogo">Catálogo</a>
-        <a href="../index.html#comunidade">Comunidade</a>
-        <a href="../index.html#sobre">Sobre</a>
+        <a href="/index.html#inicio">Início</a>
+        <a href="/index.html#artigos">Artigos</a>
+        <a href="/index.html#catalogo">Catálogo</a>
+        <a href="/index.html#comunidade">Comunidade</a>
+        <a href="/index.html#sobre">Sobre</a>
         <a class="btn-nav-yt" href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">YouTube</a>
       </nav>
       <button class="search-open" type="button" data-search-open aria-haspopup="dialog" aria-label="Buscar no site (Ctrl K)">
@@ -198,11 +198,11 @@ function hail_site_header(): string {
       </button>
     </div>
     <nav class="mobile-nav" id="menu-mobile" data-mobile-nav aria-label="Menu móvel">
-      <a href="../index.html#inicio">Início</a>
-      <a href="../index.html#artigos">Artigos</a>
-      <a href="../index.html#catalogo">Catálogo</a>
-      <a href="../index.html#comunidade">Comunidade</a>
-      <a href="../index.html#sobre">Sobre</a>
+      <a href="/index.html#inicio">Início</a>
+      <a href="/index.html#artigos">Artigos</a>
+      <a href="/index.html#catalogo">Catálogo</a>
+      <a href="/index.html#comunidade">Comunidade</a>
+      <a href="/index.html#sobre">Sobre</a>
       <a href="https://youtube.com/@hail-games1" target="_blank" rel="noopener">YouTube — @hail-games1</a>
     </nav>
   </header>
@@ -215,7 +215,7 @@ function hail_site_footer(): string {
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="logo" href="../index.html" aria-label="Hail Games — voltar ao início">
+          <a class="logo" href="/index.html" aria-label="Hail Games — voltar ao início">
             <span class="logo-mark" aria-hidden="true">H</span>
             <span class="logo-text">Hail Games<small>testes no Android</small></span>
           </a>
@@ -224,11 +224,11 @@ function hail_site_footer(): string {
         <nav aria-label="Links do site">
           <h3>Navegação</h3>
           <ul class="footer-links">
-            <li><a href="../index.html">Início</a></li>
-            <li><a href="../index.html#artigos">Artigos</a></li>
-            <li><a href="../index.html#catalogo">Jogos testados</a></li>
-            <li><a href="../index.html#sobre">Sobre</a></li>
-            <li><a href="../configuracoes.html">Configurações</a></li>
+            <li><a href="/index.html">Início</a></li>
+            <li><a href="/index.html#artigos">Artigos</a></li>
+            <li><a href="/index.html#catalogo">Jogos testados</a></li>
+            <li><a href="/index.html#sobre">Sobre</a></li>
+            <li><a href="/configuracoes.html">Configurações</a></li>
           </ul>
         </nav>
         <nav aria-label="Comunidades e canal">
@@ -358,15 +358,15 @@ function hail_render_post_html(array $post, array $published): string {
   <meta name="twitter:title" content="{$eTitle}">
   <meta name="twitter:description" content="{$eSummary}">
   <meta name="twitter:image" content="{$eOg}">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../css/paper.css">
-  <link rel="stylesheet" href="../css/blog.css">
-  <link rel="stylesheet" href="../css/search.css">
-  <script src="../js/prefs.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/paper.css">
+  <link rel="stylesheet" href="/css/blog.css">
+  <link rel="stylesheet" href="/css/search.css">
+  <script src="/js/prefs.js"></script>
   <script type="application/ld+json">{$ldJson}</script>
 </head>
 <body class="paper-page">
@@ -375,8 +375,8 @@ function hail_render_post_html(array $post, array $published): string {
   <main id="conteudo-artigo">
     <div class="container post-hero">
       <nav class="breadcrumb" aria-label="Caminho de navegação">
-        <a href="../index.html">Início</a> <span aria-hidden="true">·</span>
-        <a href="../index.html#artigos">Artigos</a> <span aria-hidden="true">·</span>
+        <a href="/index.html">Início</a> <span aria-hidden="true">·</span>
+        <a href="/index.html#artigos">Artigos</a> <span aria-hidden="true">·</span>
         <span aria-current="page">{$ePostTitle}</span>
       </nav>
       <div class="badge-row post-badges">{$badges}</div>
@@ -422,24 +422,24 @@ function hail_render_post_html(array $post, array $published): string {
   </main>
   {$footer}
   <nav class="bottom-nav" aria-label="Navegação inferior">
-    <a class="bottom-nav-item" href="../index.html" aria-current="true">
+    <a class="bottom-nav-item" href="/index.html" aria-current="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>
       <span>Início</span>
     </a>
-    <a class="bottom-nav-item" href="../configuracoes.html">
+    <a class="bottom-nav-item" href="/configuracoes.html">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h2.8M11.2 6H20M4 12h8.8M17.2 12H20M4 18h.8M9.2 18H20"/><circle cx="9" cy="6" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="7" cy="18" r="2.2"/></svg>
       <span>Configurações</span>
     </a>
   </nav>
 
-  <script src="../js/helpers.js"></script>
-  <script src="../js/posts-data.js" defer></script>
-  <script src="../js/catalog-data.js" defer></script>
-  <script src="../js/page.js" defer></script>
-  <script src="../js/share.js" defer></script>
-  <script src="../js/search.js" defer></script>
-  <script src="../js/nye.js" defer></script>
-  <script src="../js/analytics.js" defer></script>
+  <script src="/js/helpers.js"></script>
+  <script src="/js/posts-data.js" defer></script>
+  <script src="/js/catalog-data.js" defer></script>
+  <script src="/js/page.js" defer></script>
+  <script src="/js/share.js" defer></script>
+  <script src="/js/search.js" defer></script>
+  <script src="/js/nye.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
 </body>
 </html>
 HTML;

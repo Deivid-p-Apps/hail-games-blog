@@ -175,9 +175,17 @@ for (const rel of htmls) {
   for (const m of text.matchAll(LINK_RE)) {
     const ref = m[1];
     if (/^(https?:|data:|mailto:|tel:)/i.test(ref) || ref === "#") continue;
+    /* Caminhos internos absolutos da raiz: o fallback SPA do Cloudflare
+       serve index.html em qualquer caminho (ex.: post ainda nao publicado)
+       e href="css/..." viraria /posts/css/... -> 404, pagina sem estilo. */
+    if (isTopPage || rel.startsWith("dist/")) {
+      ok(ref.startsWith("/") || ref.startsWith("#"), `${rel}: caminho interno relativo proibido -> ${ref} (use /...)`);
+    }
     const [beforeHash, hash] = ref.split("#");
     const cleaned = beforeHash.split("?")[0];
-    const target = cleaned ? path.resolve(path.dirname(full), cleaned) : full;
+    const target = !cleaned ? full
+      : cleaned.startsWith("/") ? path.join(ROOT, cleaned.slice(1))
+      : path.resolve(path.dirname(full), cleaned);
     if (!ok(fs.existsSync(target), `${rel}: link interno quebrado → ${ref}`)) continue;
     if (hash) {
       const targetRel = path.relative(ROOT, target).split(path.sep).join("/");
@@ -272,11 +280,11 @@ console.log(`  ${jsFiles.length} arquivos .js/.mjs verificados`);
 /* ---------------------------------------------------------------- nye */
 console.log("Efeito de ano novo (nye):");
 ok(fs.existsSync(path.join(ROOT, "js", "nye.js")), "js/nye.js ausente");
-ok(/<script src="js\/nye\.js"( defer)?><\/script>/.test(fs.readFileSync(path.join(ROOT, "index.html"), "utf8")), "index.html sem js/nye.js");
+ok(/<script src="\/js\/nye\.js"( defer)?><\/script>/.test(fs.readFileSync(path.join(ROOT, "index.html"), "utf8")), "index.html sem js/nye.js");
 ok(!/js\/nye\.js/.test(fs.readFileSync(path.join(ROOT, "post.html"), "utf8")), "post.html não deve carregar js/nye.js");
 for (const p of POSTS) {
   const t = fs.readFileSync(path.join(ROOT, "posts", p.slug + ".html"), "utf8");
-  ok(t.includes('src="../js/nye.js"'), `posts/${p.slug}.html sem ../js/nye.js`);
+  ok(t.includes('src="/js/nye.js"'), `posts/${p.slug}.html sem /js/nye.js`);
   ok(t.includes("data-nye-greet"), `posts/${p.slug}.html sem data-nye-greet`);
 }
 
@@ -303,8 +311,8 @@ const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const cfgHtml = fs.readFileSync(path.join(ROOT, "configuracoes.html"), "utf8");
 ok(fs.existsSync(path.join(ROOT, "configuracoes.html")), "configuracoes.html ausente");
 ok(indexHtml.includes('class="bottom-nav"'), "index.html sem barra inferior (bottom-nav)");
-ok(/href="configuracoes\.html"/.test(indexHtml), "index.html sem link para configuracoes.html");
-ok(/src="js\/prefs\.js"/.test(indexHtml), "index.html sem js/prefs.js");
+ok(/href="\/configuracoes\.html"/.test(indexHtml), "index.html sem link para configuracoes.html");
+ok(/src="\/js\/prefs\.js"/.test(indexHtml), "index.html sem js/prefs.js");
 for (const cat of ["aparencia", "movimento", "dados", "sobre"]) {
   ok(cfgHtml.includes(`data-cat="${cat}"`), `configuracoes.html sem subcategoria ${cat}`);
   ok(cfgHtml.includes(`data-panel="${cat}"`), `configuracoes.html sem painel ${cat}`);
@@ -313,7 +321,7 @@ ok(cfgHtml.includes("js/settings.js") && cfgHtml.includes("js/prefs.js"), "confi
 for (const p of POSTS) {
   const t = fs.readFileSync(path.join(ROOT, "posts", p.slug + ".html"), "utf8");
   ok(t.includes('class="bottom-nav"'), `posts/${p.slug}.html sem bottom-nav`);
-  ok(t.includes('src="../js/prefs.js"'), `posts/${p.slug}.html sem ../js/prefs.js`);
+  ok(t.includes('src="/js/prefs.js"'), `posts/${p.slug}.html sem /js/prefs.js`);
 }
 ok(fs.readFileSync(path.join(ROOT, "js", "nye.js"), "utf8").includes("hail-nye-enabled"), "js/nye.js não respeita hail-nye-enabled");
 ok(cfgHtml.includes('id="pref-dark"'), "configuracoes.html sem switch do modo noturno");
@@ -333,22 +341,22 @@ ok(searchJs.includes('role="dialog"') && searchJs.includes('aria-modal="true"'),
 ok(searchJs.includes('"Escape"') && searchJs.includes("ctrlKey") && searchJs.includes("metaKey"), "js/search.js sem atalhos Esc/Ctrl/Cmd");
 ok(searchJs.includes("aria-activedescendant"), "js/search.js sem aria-activedescendant");
 const searchPages = [
-  ["index.html", indexHtml, 'href="css/search.css"', 'src="js/search.js"'],
-  ["configuracoes.html", cfgHtml, 'href="css/search.css"', 'src="js/search.js"'],
-  ["post.html", fs.readFileSync(path.join(ROOT, "post.html"), "utf8"), 'href="css/search.css"', 'src="js/search.js"']
+  ["index.html", indexHtml, 'href="/css/search.css"', 'src="/js/search.js"'],
+  ["configuracoes.html", cfgHtml, 'href="/css/search.css"', 'src="/js/search.js"'],
+  ["post.html", fs.readFileSync(path.join(ROOT, "post.html"), "utf8"), 'href="/css/search.css"', 'src="/js/search.js"']
 ];
 for (const [name, html, cssRef, jsRef] of searchPages) {
   ok(html.includes(cssRef), `${name}: sem css/search.css`);
   ok(html.includes(jsRef), `${name}: sem js/search.js`);
   ok(html.includes("data-search-open"), `${name}: header sem botão de busca global`);
-  ok(html.includes('src="js/analytics.js"') || html.includes("analytics.js"), `${name}: sem js/analytics.js`);
+  ok(html.includes('src="/js/analytics.js"') || html.includes("analytics.js"), `${name}: sem js/analytics.js`);
 }
 for (const p of POSTS) {
   const t = fs.readFileSync(path.join(ROOT, "posts", p.slug + ".html"), "utf8");
-  ok(t.includes('../css/search.css') && t.includes('../js/search.js'), `posts/${p.slug}.html sem busca global`);
-  ok(t.includes("../js/catalog-data.js"), `posts/${p.slug}.html sem ../js/catalog-data.js (busca de jogos)`);
+  ok(t.includes('/css/search.css') && t.includes('/js/search.js'), `posts/${p.slug}.html sem busca global`);
+  ok(t.includes("/js/catalog-data.js"), `posts/${p.slug}.html sem /js/catalog-data.js (busca de jogos)`);
   ok(t.includes("data-search-open"), `posts/${p.slug}.html sem botão de busca no header`);
-  ok(t.includes("../js/analytics.js"), `posts/${p.slug}.html sem ../js/analytics.js`);
+  ok(t.includes("/js/analytics.js"), `posts/${p.slug}.html sem /js/analytics.js`);
 }
 const analyticsJs = fs.existsSync(path.join(ROOT, "js", "analytics.js")) ? fs.readFileSync(path.join(ROOT, "js", "analytics.js"), "utf8") : "";
 ok(analyticsJs.includes('"/api/track"') && analyticsJs.includes("sendBeacon"), "js/analytics.js sem beacon para /api/track");
@@ -394,7 +402,7 @@ console.log("Dados vivos do Supabase (somente leitura, fallback estático):");
     ok(fs.readFileSync(path.join(ROOT, rel), "utf8").includes("js/supabase-data.js"), `${rel} sem js/supabase-data.js`);
   }
   for (const rel of htmls.filter((h) => h.startsWith("posts/"))) {
-    ok(fs.readFileSync(path.join(ROOT, rel), "utf8").includes("../js/supabase-data.js"), `${rel} sem ../js/supabase-data.js`);
+    ok(fs.readFileSync(path.join(ROOT, rel), "utf8").includes("/js/supabase-data.js"), `${rel} sem /js/supabase-data.js`);
   }
   ok(fs.readFileSync(path.join(ROOT, "js", "main.js"), "utf8").includes("hail:data-updated"), "main.js não escuta hail:data-updated");
   ok(fs.readFileSync(path.join(ROOT, "js", "search.js"), "utf8").includes("hail:data-updated"), "search.js não invalida índice em hail:data-updated");

@@ -10,7 +10,7 @@
   var H = window.HailHelpers;
   if (!H) return;
 
-  var REL_BASE = /\/posts\/[^/]*\.html$/.test(window.location.pathname) ? "../" : "";
+  var REL_BASE = "/"; /* absoluto da raiz: fallback SPA serve index em qualquer caminho */
   var SUGGESTIONS = ["GTA V", "Sonic", "Machlator", "888", "Ultimate Spider-Man"];
   var GROUP_LABEL = { article: "Artigos", game: "Jogos", page: "Páginas" };
   var LIMIT = { article: 6, game: 8, page: 6 };

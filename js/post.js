@@ -21,7 +21,7 @@
 
   if (slug && known) {
     if (heading) heading.textContent = "Redirecionando para o artigo…";
-    window.location.replace("posts/" + encodeURIComponent(slug) + ".html");
+    window.location.replace("/posts/" + encodeURIComponent(slug) + ".html");
     return;
   }
 
@@ -42,10 +42,10 @@
   function el(tag, cls, text) { return H ? H.el(tag, cls, text) : document.createElement(tag); }
 
   function internalHref(url) {
-    /* Links do corpo são relativos a posts/; o leitor vive na raiz. */
+    /* Links internos sempre absolutos a partir da raiz. */
     if (/^https:\/\//i.test(url)) return url;
-    if (url.indexOf("../") === 0) return url.slice(3);
-    return "posts/" + url;
+    var clean = url.replace(/^(\.\.\/)+/, "").replace(/^\//, "");
+    return "/" + (/^[^/]+\.html/.test(clean) && !/^(index|configuracoes|post)\.html/.test(clean) ? "posts/" + clean : clean);
   }
 
   function renderBlock(article, b) {
