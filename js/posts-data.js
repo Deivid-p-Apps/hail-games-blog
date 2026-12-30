@@ -3,6 +3,119 @@
    Contém somente artigos com status "published" (rascunhos não vão ao ar). */
 window.HAIL_POSTS = [
   {
+    "id": "marvels-spider-man-remastered-android",
+    "slug": "marvels-spider-man-remastered-android",
+    "title": "Marvel's Spider-Man Remastered no Android sem emulador: port recompilado",
+    "summary": "Marvel's Spider-Man Remastered rodando no Android pelo port recompilado da versão de PC. Requisitos, espaço necessário e download oficial aqui!",
+    "date": "2026-12-30",
+    "categories": [
+      "port-nativo"
+    ],
+    "tags": [
+      "Spider-Man Remastered",
+      "Marvel",
+      "Port recompilado",
+      "Snapdragon 888+",
+      "download"
+    ],
+    "featured": false,
+    "seed": false,
+    "status": "published",
+    "createdAt": "2026-12-30T14:40:00.000Z",
+    "updatedAt": "2026-12-30T14:40:00.000Z",
+    "publishedAt": "2026-12-30T14:40:00.000Z",
+    "lead": "O Marvel's Spider-Man Remastered de PC ganhou um port recompilado para Android: sem emulador, usando os arquivos da sua própria cópia da Steam. Requisitos e download oficial abaixo.",
+    "cover": "assets/covers/marvels-spider-man-remastered-android.jpg",
+    "download": {
+      "label": "Baixar o port (releases oficiais)",
+      "url": "https://github.com/ttom795/Spiderman_Android/releases",
+      "sourceLabel": "Repositório Spiderman_Android",
+      "sourceUrl": "https://github.com/ttom795/Spiderman_Android",
+      "version": "Release atual 0.1.3 (prévia inicial)",
+      "note": "Download direto das releases oficiais do projeto no GitHub. O port não inclui o jogo: o Spider-Man Remastered é da sua própria cópia de PC (Steam), obtida por meios oficiais — este site não hospeda jogo nem APK modificado."
+    },
+    "body": [
+      {
+        "t": "h2",
+        "text": "O que é / como roda"
+      },
+      {
+        "t": "p",
+        "text": "O Spiderman_Android é um port recompilado: o código da versão de PC do Marvel's Spider-Man Remastered foi recompilado para rodar direto no Android (arm64), sem emulador. O launcher lê a pasta do seu jogo, aplica ajustes de memória e gráficos pensados para celular e usa driver Vulkan — nos Adreno, o projeto recomenda driver Turnip."
+      },
+      {
+        "t": "p",
+        "text": "É uma prévia inicial, não um port finalizado: a release 0.1.3 melhorou desempenho e corrigiu animações e ícones, mas o próprio projeto avisa que ainda pode fechar por falta de memória. A imagem da capa é ilustrativa, feita sobre arte oficial do jogo."
+      },
+      {
+        "t": "h2",
+        "text": "Requisitos"
+      },
+      {
+        "t": "ul",
+        "items": [
+          "Android 9 ou superior, aparelho arm64 (64 bits).",
+          "GPU com Vulkan 1.3; em Adreno, driver Turnip recomendado pelo projeto (testado com Mr. Purple T31v2).",
+          "RAM: 4 GB ou mais, fechando os outros apps antes de jogar.",
+          "Armazenamento: cerca de 75 GB livres no total — 67 GB da pasta completa do jogo mais o page file (8 GB no padrão novo).",
+          "Sua própria cópia legítima de PC (Steam), com Spider-Man.exe, bink2w64.dll e a pasta asset_archive completa."
+        ]
+      },
+      {
+        "t": "h2",
+        "text": "Como testar"
+      },
+      {
+        "t": "ol",
+        "items": [
+          "Baixe o port na página oficial de releases, pelo botão desta página, e instale.",
+          "Copie a pasta completa do seu jogo da Steam para o celular, sem apagar nenhum arquivo asset_archive.",
+          "No launcher, aponte a pasta do jogo e o driver GPU (Turnip, se usar).",
+          "Deixe os padrões gráficos iniciais e o page file ligado; teste em sessões curtas, observando temperatura."
+        ]
+      },
+      {
+        "t": "h2",
+        "text": "Links oficiais"
+      },
+      {
+        "t": "links",
+        "items": [
+          {
+            "label": "Download oficial — releases do Spiderman_Android (GitHub)",
+            "url": "https://github.com/ttom795/Spiderman_Android/releases",
+            "desc": "port direto do projeto, release 0.1.3."
+          },
+          {
+            "label": "Repositório Spiderman_Android",
+            "url": "https://github.com/ttom795/Spiderman_Android",
+            "desc": "requisitos, instruções e problemas conhecidos oficiais."
+          },
+          {
+            "label": "Grupo do Hail Games no WhatsApp",
+            "url": "https://chat.whatsapp.com/Dxhfl6JXtJIJFJLKXmQqLG?s=cl&p=a&iam=2",
+            "desc": "discussão e pedidos da comunidade."
+          }
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "Preciso do jogo original?",
+        "a": "Sim. O port não traz o jogo: ele usa os arquivos da sua própria cópia de PC (Steam) do Marvel's Spider-Man Remastered. Este site não distribui o jogo."
+      },
+      {
+        "q": "Quanto espaço ele ocupa?",
+        "a": "Muito: a pasta completa do jogo tem cerca de 67 GB de arquivos, mais o page file de 8 GB que o launcher usa como memória extra — cerca de 75 GB livres no total."
+      },
+      {
+        "q": "Já roda perfeito?",
+        "a": "Não. É uma prévia inicial em desenvolvimento: pode fechar por memória, ter objetos aparecendo tarde e erros gráficos. O resultado varia conforme aparelho e driver Vulkan/Turnip."
+      }
+    ],
+    "readingTime": 3
+  },
+  {
     "id": "sniper-elite-4-android-machlator",
     "slug": "sniper-elite-4-android-machlator",
     "title": "Sniper Elite 4 no Android pelo Machlator: teste no Snapdragon 888+",
