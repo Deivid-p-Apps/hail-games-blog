@@ -61,12 +61,6 @@ html.menu-lock, html.hs-locked { overflow: hidden; }
   font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em;
   color: var(--ink); white-space: nowrap;
 }
-.logo-text small {
-  display: inline-block;
-  font-weight: 600; font-size: var(--fs-micro);
-  color: var(--muted);
-  margin-left: 2px;
-}
 .logo-text::after { content: ""; }
 .logo:hover .logo-text { text-decoration: none; }
 
@@ -132,17 +126,17 @@ html.menu-lock, html.hs-locked { overflow: hidden; }
   .main-nav { display: none; }
   .menu-toggle {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 42px; height: 42px; flex: none;
+    width: 44px; height: 44px; flex: none;
     border: 1.5px solid var(--line); border-radius: 12px;
     background: var(--surface);
-    margin-left: auto;
+    margin-left: 8px;
   }
   .menu-toggle svg { width: 20px; height: 20px; }
   .menu-toggle:hover { border-color: var(--ink); }
-  .search-open { margin-left: 0; }
+  .search-open { margin-left: auto; }
   .search-open-label, .search-open-kbd { display: none; }
   .search-open { padding: 9px 11px; }
-  /* Ordem flexível: logo, busca, menu */
+  /* Ordem flexível: logo | (espaço) | busca | menu */
   .header-inner { gap: 10px; }
 }
 @media (min-width: 861px) {
@@ -169,7 +163,6 @@ html.menu-lock, html.hs-locked { overflow: hidden; }
   .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; gap: var(--sp-7); }
 }
 .site-footer .logo-text { color: #FFFFFF; }
-.site-footer .logo-text small { color: rgba(255, 255, 255, 0.62); }
 .site-footer p { color: rgba(255, 255, 255, 0.72); font-size: var(--fs-meta); max-width: 46ch; margin-top: var(--sp-3); }
 .site-footer h3 {
   font-family: var(--font-ui); font-weight: 700; font-size: var(--fs-meta);

@@ -251,7 +251,7 @@ function header() {
     <div class="container header-inner">
       <a class="logo" href="../index.html">
         <span class="logo-mark" aria-hidden="true">H</span>
-        <span class="logo-text">Hail Games<small>testes no Android</small></span>
+        <span class="logo-text">Hail Games</span>
       </a>
       <nav class="main-nav" aria-label="Navegação principal">
         <a href="../index.html#inicio">Início</a>
@@ -282,7 +282,7 @@ function footer(year) {
         <div>
           <a class="logo" href="../index.html">
             <span class="logo-mark" aria-hidden="true">H</span>
-            <span class="logo-text">Hail Games<small>testes no Android</small></span>
+            <span class="logo-text">Hail Games</span>
           </a>
           <p>Testes de jogos de console e PC no celular, feitos por diversão e documentados com honestidade. As imagens são as capas públicas dos vídeos no YouTube.</p>
         </div>
