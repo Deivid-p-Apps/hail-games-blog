@@ -113,7 +113,7 @@ html.hs-locked { overflow: hidden; }
 }
 .hs-option-ext { font-size: 0.72rem; color: var(--muted); }
 
-.hs-mark { background: var(--yellow); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+.hs-mark { background: var(--yellow); color: #101014; border-radius: 3px; padding: 0 2px; }
 
 /* Estado inicial com sugestões */
 .hs-intro { padding: 14px 14px 8px; font-size: var(--fs-micro); font-weight: 700; color: var(--muted); }

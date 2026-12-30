@@ -118,7 +118,7 @@
 }
 .article-body p { margin: 0 0 1.1em; }
 .article-body strong { font-weight: 600; }
-.article-body a {
+.article-body a:not(.btn) {
   color: var(--fg);
   text-decoration: underline;
   text-decoration-color: var(--red);
@@ -128,7 +128,9 @@
   font-size: 0.97em;
   font-weight: 600;
 }
-.article-body a:hover { color: var(--red); }
+.article-body a:not(.btn):hover { color: var(--red); }
+/* Botões dentro do corpo do artigo mantêm o sistema de botões */
+.article-body .btn { font-family: var(--font-ui); font-size: 1rem; font-weight: 700; text-decoration: none; line-height: 1.1; }
 .article-body h2 {
   font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.9rem);
   margin: 1.7em 0 0.6em;
@@ -320,3 +322,20 @@ tr:last-child td { border-bottom: 0; }
 .text-link:hover { color: var(--red); }
 .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .post-cat { font-weight: 700; }
+
+/* Alvos de toque ≥44px (vence as regras por componente; só ponteiros grossos) */
+@media (pointer: coarse) {
+  body.paper-page .btn-small,
+  body.paper-page .filter-btn,
+  body.paper-page .search-open,
+  body.paper-page .menu-toggle,
+  body.paper-page .hs-esc,
+  body.paper-page .hs-chip,
+  body.paper-page .nye-toggle,
+  body.paper-page .text-link {
+    min-height: 44px;
+  }
+  body.paper-page .text-link { padding: 10px 0; }
+  body.paper-page .footer-links a { padding: 9px 0; }
+  body.paper-page .mobile-nav a { padding: 15px 10px; }
+}

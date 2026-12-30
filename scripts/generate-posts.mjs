@@ -419,7 +419,7 @@ for (const post of POSTS) {
 <body class="paper-page">
   <a class="skip-link" href="#conteudo-artigo">Ir para o conteúdo do artigo</a>
   ${header()}
-  <main id="conteudo-artigo">
+  <main id="conteudo-artigo" tabindex="-1">
     <div class="container post-hero">
       <nav class="breadcrumb" aria-label="Caminho de navegação">
         <a href="../index.html">Início</a> <span class="crumb-sep" aria-hidden="true">›</span>
