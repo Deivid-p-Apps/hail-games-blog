@@ -194,12 +194,13 @@ html.menu-lock, html.hs-locked { overflow: hidden; }
 }
 .footer-bottom span { max-width: 70ch; }
 
-/* Saudação de ano novo (contraste AA garantido sobre a tinta) */
+/* Saudação de ano novo (contraste AA garantido nos dois fundos) */
 .nye-greet-line { display: block; }
 .nye-greet {
   font-weight: 700; font-size: var(--fs-meta);
-  color: #FF8A73;
+  color: var(--red-ink);
 }
+.site-footer .nye-greet { color: #FF8A73; }
 
 /* ------------------------------------------------------------
    Bottom nav (celular)

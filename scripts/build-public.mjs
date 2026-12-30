@@ -48,6 +48,41 @@ export function listPublicFiles(root = ROOT) {
   return out.sort();
 }
 
+/* Minificação leve e segura de CSS para dist/: remove comentários de bloco e
+   espaços à esquerda/linhas vazias. Nada de reescrever valores — a fonte
+   continua legível no repositório; o deploy é que sai enxuto. */
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join("\n")
+    + "\n";
+}
+
+/* Empacotamento por página: cada HTML carrega seus <link> css em série
+   (cascata de requisições render-blocking). No dist, os css locais da página
+   viram UM arquivo combinado (css/site.css), na mesma ordem — a fonte segue
+   com as folhas separadas para quem edita. prefs.js (sync no <head>, antes
+   do primeiro paint) vai INLINE no dist: menos um request render-blocking. */
+function bundleCssForHtml(html, cssMap, prefsJs) {
+  // captura a sequência de links css locais de cada página
+  const re = /<link rel="stylesheet" href="((?:\.\.\/)?css\/[a-z0-9-]+\.css)">\s*/g;
+  const found = [...html.matchAll(re)].map((m) => m[1]);
+  if (found.length === 0) return html;
+  const combined = found.map((p) => cssMap[p.replace(/^\.\.\//, "")]).filter(Boolean).join("\n");
+  if (!combined) return html;
+  return html
+    .replace(re, "")
+    .replace(/<script src="(?:\.\.\/)?js\/prefs\.js"><\/script>/, () =>
+      "<script>\n" + prefsJs + "\n</script>")
+    .replace(
+      /(<script src="(?:\.\.\/)?js\/prefs\.js"><\/script>|<script type="application\/ld\+json")/,
+      `<link rel="stylesheet" href="${found[0].startsWith("../") ? "../css/" : "css/"}site.css">\n  $1`
+    );
+}
+
 export function buildPublic({ root = ROOT, outDir = path.join(root, "dist") } = {}) {
   const out = path.resolve(outDir);
   const realRoot = fs.realpathSync(root);
@@ -60,13 +95,37 @@ export function buildPublic({ root = ROOT, outDir = path.join(root, "dist") } = 
   }
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
+  /* Conteúdo dos css (por caminho relativo, sem "../") para o empacotamento. */
+  const cssMap = {};
+  for (const rel of files) {
+    if (rel.startsWith("css/")) {
+      cssMap[rel] = minifyCss(fs.readFileSync(path.join(root, rel), "utf8"));
+    }
+  }
   let bytes = 0;
+  const prefsJs = fs.readFileSync(path.join(root, "js/prefs.js"), "utf8");
   for (const rel of files) {
     const src = path.join(root, rel);
     const dest = path.join(out, rel);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(src, dest);
+    if (rel.endsWith(".html")) {
+      const bundled = bundleCssForHtml(fs.readFileSync(src, "utf8"), cssMap, prefsJs);
+      fs.writeFileSync(dest, bundled);
+    } else if (rel.startsWith("css/")) {
+      fs.writeFileSync(dest, cssMap[rel]);
+    } else {
+      fs.copyFileSync(src, dest);
+    }
     bytes += fs.statSync(dest).size;
+  }
+  /* O pacote combinado por página entra no lugar das folhas individuais.
+     ORDEM explícita de cascata (a mesma dos <link> das páginas): base →
+     tema/scaffold → home → settings → componentes → busca. */
+  if (Object.keys(cssMap).length) {
+    const ORDER = ["css/style.css", "css/paper.css", "css/home.css", "css/settings.css", "css/blog.css", "css/search.css"];
+    const combined = ORDER.filter((k) => cssMap[k]).map((k) => cssMap[k]).join("\n") + "\n";
+    fs.writeFileSync(path.join(out, "css", "site.css"), combined);
+    bytes += fs.statSync(path.join(out, "css", "site.css")).size;
   }
   /* Cinto e suspensório: o topo de dist/ só pode conter a allowlist. */
   for (const name of fs.readdirSync(out)) {

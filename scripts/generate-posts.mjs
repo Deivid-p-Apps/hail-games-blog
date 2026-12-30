@@ -249,7 +249,7 @@ const SEARCH_BTN = `<button class="search-open" type="button" data-search-open a
 function header() {
   return `<header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="../index.html" aria-label="Hail Games — página inicial">
+      <a class="logo" href="../index.html">
         <span class="logo-mark" aria-hidden="true">H</span>
         <span class="logo-text">Hail Games<small>testes no Android</small></span>
       </a>
@@ -282,7 +282,7 @@ function footer(year) {
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="logo" href="../index.html" aria-label="Hail Games — voltar ao início">
+          <a class="logo" href="../index.html">
             <span class="logo-mark" aria-hidden="true">H</span>
             <span class="logo-text">Hail Games<small>testes no Android</small></span>
           </a>
