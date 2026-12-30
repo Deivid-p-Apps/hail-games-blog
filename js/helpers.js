@@ -5,6 +5,7 @@
   var CATEGORIES = {
     "port-nativo": { label: "Port Nativo", badge: "badge-amber" },
     "machlator": { label: "Machlator LD", badge: "badge-cyan" },
+    "machlator-app": { label: "Machlator", badge: "badge-cyan" },
     "lemon-native": { label: "Lemon Native", badge: "badge-lime" },
     "bachata": { label: "Bachata S4", badge: "badge-red" },
     "hakux": { label: "hakuX", badge: "badge-cyan" },
