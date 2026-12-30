@@ -73,14 +73,14 @@ function bundleCssForHtml(html, cssMap, prefsJs) {
   if (found.length === 0) return html;
   const combined = found.map((p) => cssMap[p.replace(/^\.\.\//, "")]).filter(Boolean).join("\n");
   if (!combined) return html;
+  const prefix = found[0].startsWith("../") ? "../css/" : "css/";
+  /* O PRIMEIRO link css da página vira site.css (um único passe, âncora
+     estável); os demais somem. prefs.js vai inline em outro replace. */
+  let i = 0;
   return html
-    .replace(re, "")
+    .replace(re, (m) => (++i === 1 ? `<link rel="stylesheet" href="${prefix}site.css">\n  ` : ""))
     .replace(/<script src="(?:\.\.\/)?js\/prefs\.js"><\/script>/, () =>
-      "<script>\n" + prefsJs + "\n</script>")
-    .replace(
-      /(<script src="(?:\.\.\/)?js\/prefs\.js"><\/script>|<script type="application\/ld\+json")/,
-      `<link rel="stylesheet" href="${found[0].startsWith("../") ? "../css/" : "css/"}site.css">\n  $1`
-    );
+      "<script>\n" + prefsJs + "\n</script>");
 }
 
 export function buildPublic({ root = ROOT, outDir = path.join(root, "dist") } = {}) {
