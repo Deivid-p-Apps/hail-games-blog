@@ -123,6 +123,65 @@ GamesRadar e Polygon nas rodadas seguintes.
 - **Detalhes**: tabular-nums em contagens, `::selection` amarelo da marca,
   alvos ≥44px com `pointer: coarse`, card h3 1.15rem.
 
-Lighthouse (prévia GH Pages, móvel simulado): A11y **96 → 100**; TBT 0ms;
-CLS 0ms. Validação 2878/2878; painel 46/46.
+## Parte 3 a 8 — Home, artigo, busca/estados, movimento, performance
+
+Implementadas junto com o sistema (as 6 folhas de CSS atravessam tudo), com
+rodadas de Crítico independentes por lote. Ajustes por parte:
+
+- **Home (parte 3):** hero com capa+carimbo+play como ponto focal; linha de
+  meta com "Último teste" em vermelho (sem eyebrow); chips do canal com
+  numerais Anton; grade editorial com cartões "cartucho" (lombada vermelha
+  no destaque); catálogo como ficha técnica em chips com botão ghost.
+- **Artigo (parte 4):** breadcrumb ›, título Anton, figura 16:9 com sombra
+  dura, lead em Newsreader com régua vermelha, download-box com pop, FAQ,
+  tabelas, próximas/contras, aside, relacionados; breadcrumb com ellipsis
+  no celular.
+- **Busca/estados (parte 5):** overlay reskin, fullscreen ≤640px, item ativo
+  por fundo+cor (sem barra lateral), estados vazios com sugestões/reset,
+  defesa de capa 404 (post só-Supabase cai para a thumb do vídeo).
+- **Movimento (parte 6):** hover de cartão (lift+borda), aperto físico nos
+  botões (translate+shadow em 130ms), entrada do dialog em 180ms ease-out,
+  zoom sutil da capa; tudo sob `prefers-reduced-motion` e o toggle do site.
+- **Performance/A11y/SEO (parte 7):** fontes por tipo de página (Newsreader
+  só em posts), CSS combinado por página no dist (`css/site.css`, ordem
+  explícita), prefs.js inline no build, minify de CSS no build, preloads de
+  fonte, fallback métrico do Anton (size-adjust 88,9% medido), foco na cor
+  da marca, alvos ≥44px, skip-link que move o foco, tabular-nums,
+  ::selection da marca.
+
+### Crítico 2 — REPROVADO (6 critérios com 9; 4 abaixo)
+
+| # | Critério | Nota |
+|---|---|---|
+| 1 | Hierarquia | 9 |
+| 2 | Tipografia | 9 |
+| 3 | Identidade própria | 9 |
+| 4 | Consistência | 8 |
+| 5 | Mobile | 7 |
+| 6 | Usabilidade | 9 |
+| 7 | Acessibilidade | 7 |
+| 8 | Performance | 9 |
+| 9 | Acabamento | 7 |
+| 10 | Ausência de cara de IA | 9 |
+
+Maior falha: **CTA de download dentro do artigo quebrado por cascata**
+(`.article-body a` vencia `.btn-red` — 3,4:1/2,5:1 e sublinhado).
+13 das 15 falhas da rodada anterior corrigidas; persistentes: amarelo+tinta
+no escuro (carimbo/hs-mark), logo do rodapé escuro, alvos de toque, resíduos
+de copy.
+
+### Correções da rodada 3 do Construtor (commit `92b0493`)
+
+- `.article-body a:not(.btn)` + `.article-body .btn` — botões do corpo do
+  artigo voltam ao sistema de botões (AA nos dois temas, sem sublinhado).
+- Carimbo e `.hs-mark` com tinta fixa sobre amarelo (AA nos dois temas).
+- Logo do rodapé branco fixo (banda de tinta nos dois temas).
+- Bump de alvos de toque com especificidade que vence (≥44px em
+  `pointer: coarse` para btn-small, filtros, busca, text-link, hs-esc,
+  nye-toggle, links de rodapé).
+- `main tabindex="-1"` (skip-link agora move o foco); kicker removido da
+  Configurações; `.btn-yellow` definida (AA nos dois temas); copy de nota
+  interna reescrita como frase factual direta (3 casos, sem inventar dados).
+
+Validação 2824/2824; painel 46/46.
 

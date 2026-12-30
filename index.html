@@ -130,13 +130,12 @@
 
         <div class="hero-media">
           <a class="media-link" href="https://www.youtube.com/watch?v=zvUGD0IX828" target="_blank" rel="noopener" aria-label="Testado no 888+ — assistir ao vídeo de Sonic Rush no Android no YouTube">
-            <!-- Slot do hero ≤ ~640px CSS mesmo no desktop (coluna do grid):
-                 srcset para no sddefault (640w) — maxresdefault (1280w, 341KB)
-                 seria escolhido em telas densas e não melhora nada para o slot.
-                 As barras da variante 4:3 são cortadas por aspect-ratio +
-                 object-fit:cover (css/home.css). src = sddefault (fallback). -->
-            <img src="https://i.ytimg.com/vi/zvUGD0IX828/sddefault.jpg"
-                 srcset="https://i.ytimg.com/vi/zvUGD0IX828/mqdefault.jpg 320w, https://i.ytimg.com/vi/zvUGD0IX828/hqdefault.jpg 480w, https://i.ytimg.com/vi/zvUGD0IX828/sddefault.jpg 640w"
+            <!-- Capa do hero auto-hospedada (cópias das variantes públicas do
+                 vídeo do canal): a conexão com i.ytimg.com custava ~0,8–1s no
+                 LCP; aqui a imagem vem do mesmo domínio do documento.
+                 og:image continua a variante maxres do YouTube. -->
+            <img src="assets/covers/hero-zvUGD0IX828-sddefault.jpg"
+                 srcset="assets/covers/hero-zvUGD0IX828-mqdefault.jpg 320w, assets/covers/hero-zvUGD0IX828-hqdefault.jpg 480w, assets/covers/hero-zvUGD0IX828-sddefault.jpg 640w"
                  sizes="(min-width:920px) calc((min(1180px, 100vw - 2.5rem) - 3.2rem) * 5.6 / 12), calc(100vw - 2.5rem)"
                  width="1280" height="720" fetchpriority="high" decoding="async" alt="Sonic Rush rodando no Android em tela cheia, sem emulador">
             <span class="stamp" aria-hidden="true">Testado no 888+</span>
